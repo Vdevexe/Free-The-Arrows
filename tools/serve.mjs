@@ -8,11 +8,12 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-const types = { ".html": "text/html", ".mp3": "audio/mpeg", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const types = { ".html": "text/html", ".mp3": "audio/mpeg", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const port = Number(process.env.PORT || 5173);
 createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(req.url.split("?")[0]));
-  const file = join(dist, path === "/" ? "index.html" : path);
+  let path = decodeURIComponent(req.url.split("?")[0]).replace(/\\/g, "/");
+  if (path === "/" || path === "") path = "/index.html";
+  const file = join(dist, normalize(path.replace(/^\/+/, "")));
   if (!file.startsWith(dist)) { res.writeHead(403).end(); return; }
   try {
     const data = await readFile(file);
