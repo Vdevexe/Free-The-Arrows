@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300">
+<rect width="900" height="300" fill="#FAF8F0"/>
+<g transform="translate(30,30) scale(0.47)"><rect width="512" height="512" rx="112" fill="#FFFFFF"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 360 V250 H250" stroke="#111" stroke-width="42"/><path d="M256 400 V150" stroke="#1463EB" stroke-width="48"/></g><path d="M256 92 L316 178 H196 Z" fill="#1463EB"/><path d="M250 250 L206 214 V286 Z" fill="#111"/></g>
+<text x="300" y="135" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="900" fill="#111111">FREE THE</text>
+<text x="300" y="215" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="900" fill="#1463EB">ARROWS</text>
+</svg>
