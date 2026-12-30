@@ -3,11 +3,12 @@ import { key } from "../game/solver.js";
 import { shapeForLevel } from "../game/level-data.js";
 import { TOTAL } from "../state/persistence.js";
 import { isCompletedIn, isUnlockedIn } from "../state/progression.js";
-import { animating, level, pendingUnlock } from "../state/game-state.js";
+import { animating, endActionTaken, level, pendingUnlock } from "../state/game-state.js";
 import { reducedMotion, starsByLevel } from "./themes.js";
 import { loadLevel } from "../game/session.js";
 import { completedCount, currentLevel } from "./home.js";
 import { haptic } from "../audio/audio.js";
+import { closeEndOverlay } from "./celebration.js";
 
 /* ================= levels screen =================
    4 x 3 grid, one 12-level page at a time, pagination bounded by the
@@ -219,8 +220,8 @@ document.getElementById("levelsPlayBtn").onclick=()=>{
 document.getElementById("menuBtn").onclick=()=>showLevels(level);
 document.getElementById("homeLevelsBtn").onclick=()=>showLevels();
 document.getElementById("endLevelsBtn").onclick=()=>{
-  if(animating)return;
-  document.getElementById("endOverlay").classList.remove("show");showLevels();
+  if(animating||endActionTaken)return;
+  endActionTaken=true;closeEndOverlay();showLevels();
 };
 document.getElementById("levelsCloseBtn").onclick=()=>
   document.getElementById("levelsOverlay").classList.remove("show");

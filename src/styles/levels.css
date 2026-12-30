@@ -122,12 +122,3 @@
   .logo em{color:var(--blue);font-style:normal}
   .tag{color:var(--muted);margin:12px 0 22px;line-height:1.5}
   .motif{display:block;margin:0 auto 16px}
-  #endOverlay{align-items:flex-end;padding:0}
-  #endOverlay .panel{max-width:520px;border-radius:28px 28px 0 0;border-bottom:none;
-    box-shadow:0 -14px 44px var(--shadow);margin:0 auto;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px);
-  }
-  #endOverlay.show .panel{animation:sheetUp .4s cubic-bezier(.22,1,.36,1)}
-  @keyframes sheetUp{from{transform:translateY(64px);opacity:.4}
-    to{transform:translateY(0);opacity:1}}
-  .stars span.static{animation:none}

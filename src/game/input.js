@@ -1,6 +1,6 @@
 /* src/game/input.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key } from "./solver.js";
-import { animKind, animating, board, bufferedTapId, celebrateFinish, holdPreviewId, pressedId } from "../state/game-state.js";
+import { animKind, animating, board, bufferedTapId, pressedId } from "../state/game-state.js";
 import { baseOx, baseOy, canvas, cellX, cellY, view, viewH, viewW } from "./session.js";
 import { clampPan, draw, inverseScreen, resetView, setZoomAt, updateZoomState } from "./renderer.js";
 import { blockerInfo, tryEscape } from "./gameplay.js";
@@ -27,38 +27,35 @@ export function arrowAt(clientX,clientY){
   return null;
 }
 /* Gesture handling (no heart is ever lost to a zoom/pan gesture):
-   - tap on an arrow -> release it at once: it escapes if its lane is
-     clear, otherwise it collides with the blocker and a heart is lost
+   - tap/click an arrow -> release it the moment the finger/mouse
+     lifts, however long it was held (no hold-preview path): it
+     escapes if its lane is clear, otherwise it collides with the
+     blocker and a heart is lost
    - drag > 12px     -> pan the board, clamped (cancels the tap)
    - two fingers     -> pinch zoom 1x-3x around the midpoint (cancels tap)
    - mouse wheel / trackpad pinch -> zoom toward the cursor */
-export let activePointerId=null,pressArrow=null;
-export let pressX=0,pressY=0,pressAt=0;
-export const pointers=new Map(),consumedPointers=new Set();
-export let panning=false,panStart=null,pinch=null;
-export let lastEmptyTap={t:0,x:0,y:0};
-export let holdTimer=null;
-export function clearHold(){
-  if(holdTimer){clearTimeout(holdTimer);holdTimer=null}
-  holdPreviewId=null;
-}
-export function canvasPoint(e){
+let activePointerId=null,pressArrow=null;
+let pressX=0,pressY=0;
+const pointers=new Map(),consumedPointers=new Set();
+let panning=false,panStart=null,pinch=null;
+let lastEmptyTap={t:0,x:0,y:0};
+function canvasPoint(e){
   const r=canvas.getBoundingClientRect();
   return [e.clientX-r.left,e.clientY-r.top];
 }
-export function resetPress(){
-  activePointerId=null;pressArrow=null;pressedId=null;clearHold();
+function resetPress(){
+  activePointerId=null;pressArrow=null;pressedId=null;
 }
-export function cancelPressForGesture(){
-  pressArrow=null;pressedId=null;clearHold();
+function cancelPressForGesture(){
+  pressArrow=null;pressedId=null;
   if(!animating)draw();
 }
-export function startPan(x,y){
+function startPan(x,y){
   panning=true;
   panStart={x:pressX,y:pressY,panX:view.panX,panY:view.panY};
   movePan(x,y);
 }
-export function movePan(x,y){
+function movePan(x,y){
   view.panX=panStart.panX+(x-panStart.x);
   view.panY=panStart.panY+(y-panStart.y);
   clampPan();updateZoomState();
@@ -81,23 +78,14 @@ canvas.addEventListener("pointerdown",e=>{
   }
   if(pointers.size>2||consumedPointers.has(e.pointerId))return;
   activePointerId=e.pointerId;
-  pressX=pt[0];pressY=pt[1];pressAt=performance.now();
+  pressX=pt[0];pressY=pt[1];
   const hit=arrowAt(e.clientX,e.clientY);
   pressArrow=hit?hit.arrow:null;
   panning=false;
   if(!pressArrow)return;
   tapSound();
   haptic(HAPTIC.tap); /* smooth 8ms tick the moment an arrow is pressed */
-  pressedId=pressArrow.id;
-  /* hold ~180ms: silent lane preview. Quick tap still releases at once. */
-  const heldArrow=pressArrow;
-  holdTimer=setTimeout(()=>{
-    holdTimer=null;
-    if(pressArrow===heldArrow&&!panning&&!pinch){
-      holdPreviewId=heldArrow.id;
-      if(!animating)draw();
-    }
-  },180);
+  pressedId=pressArrow.id; /* blue press feedback only — no lane preview */
   if(!animating)draw();
 });
 canvas.addEventListener("pointermove",e=>{
@@ -119,7 +107,7 @@ canvas.addEventListener("pointermove",e=>{
   if(panning){movePan(pt[0],pt[1]);return}
   if(Math.hypot(pt[0]-pressX,pt[1]-pressY)>12){
     /* drag: pan the board, cancel the tap */
-    pressArrow=null;pressedId=null;clearHold();
+    pressArrow=null;pressedId=null;
     startPan(pt[0],pt[1]);
   }
 });
@@ -139,18 +127,16 @@ canvas.addEventListener("pointerup",e=>{
     return;
   }
   if(e.pointerId!==activePointerId)return;
-  const heldMs=performance.now()-pressAt;
   if(panning){
     panning=false;resetPress();
     if(!animating)draw();
     return;
   }
   const arrow=pressArrow;
-  const wasHold=holdPreviewId!=null;
   resetPress();
   if(animating){
     /* one tap queued during an escape, re-checked when it executes */
-    if(arrow&&animKind==="escape"&&heldMs<450){
+    if(arrow&&animKind==="escape"){
       bufferedTapId=arrow.id;draw();
     }
     return;
@@ -167,9 +153,9 @@ canvas.addEventListener("pointerup",e=>{
     return;
   }
   lastEmptyTap.t=0;
-  /* held preview on a blocked lane: letting go cancels, no heart lost.
-     Held preview on a clear lane, or a quick tap: release at once. */
-  if(wasHold&&blockerInfo(arrow)){draw();return}
+  /* a tap/click always releases the arrow the moment the finger or
+     mouse lifts, however long it was held: clear lane escapes,
+     blocked lane collides and loses a heart. No preview, no cancel. */
   tryEscape(arrow);
 });
 canvas.addEventListener("pointercancel",e=>{
@@ -188,13 +174,3 @@ canvas.addEventListener("wheel",e=>{
   setZoomAt(pt[0],pt[1],view.z*Math.exp(-delta*0.0016));
 },{passive:false});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-
-/* tap anywhere during the celebration to jump straight to the sheet */
-document.getElementById("celebrate").addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(celebrateFinish)celebrateFinish();
-});
-document.addEventListener("keydown",e=>{
-  if(celebrateFinish&&(e.key==="Enter"||e.key===" "||e.key==="Escape"))
-    celebrateFinish();
-});

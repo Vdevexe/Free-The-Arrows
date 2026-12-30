@@ -4,6 +4,17 @@
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
     text-align:left;padding:26px 22px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 20px)}
   #settingsOverlay h1{font-size:26px}
+  /* sticky header: title + close X stay pinned at the top-right
+     while the settings list scrolls underneath */
+  .settings-head{position:sticky;top:0;z-index:3;display:flex;
+    align-items:flex-start;justify-content:space-between;gap:12px;
+    background:var(--bg);margin:-26px -22px 0;padding:26px 22px 10px}
+  .settings-head h1{margin:0}
+  .settings-close{flex:0 0 auto;margin:-8px -8px 0 0}
+  @media (max-width:520px){
+    .settings-head{margin-left:-18px;margin-right:-18px;
+      padding-left:18px;padding-right:18px}
+  }
   #settingsOverlay h1 .bar{display:block;width:52px;height:5px;border-radius:99px;
     background:var(--blue);margin-top:8px}
   .set-sec{font-size:11px;font-weight:700;letter-spacing:.22em;
@@ -66,6 +77,7 @@
   .about{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
     text-align:center;font-size:12.5px;color:var(--muted);line-height:1.55}
   .about b{color:var(--ink);letter-spacing:.18em;text-transform:uppercase;font-size:11px}
+  .about .logo-mark{width:52px;height:54px;display:block;margin:0 auto 8px}
   /* phones (incl. large ones, where the old one-line pill overflowed):
      slightly smaller fixed side columns so the pill always fits */
   @media (max-width:520px){
@@ -102,7 +114,7 @@
   html.rm #boardWrap.enter,html.rm #topPill.pop,html.rm #leftLabel.tick,
   html.rm .motif path,html.rm .motif polygon,
   html.rm .overlay.show,html.rm .overlay.show .panel,
-  html.rm #endOverlay.show .panel,html.rm .big-btn.pulse,
+  html.rm .big-btn.pulse,
   html.rm #hearts.pop svg,html.rm #hearts svg.lost,
   html.rm #hearts.low svg:first-child,html.rm #app.shake{animation:none}
   /* damage reads as a faint static edge glow, no pulse or shake */
@@ -110,14 +122,9 @@
   html.rm #app.low-health #lowHealthVignette{animation:none;opacity:.32}
   html.rm .stars span{animation:starFade .25s ease both}
   @keyframes starFade{from{opacity:0}to{opacity:1}}
-  html.rm #celebrate.go #ceTrophyWrap,html.rm #celebrate.go .ce-glow,
-  html.rm #ceHearts svg.in,html.rm #ceStars span.stamp,html.rm #ceTitle.in,
-  html.rm #ceTitle.in .bar,html.rm #ceSub.in,
-  html.rm #celebrate.go #ceSkip{animation:none}
-  html.rm #celebrate #ceTrophyWrap,html.rm #celebrate #ceHearts svg,
-  html.rm #celebrate #ceStars span,html.rm #celebrate #ceTitle,
-  html.rm #celebrate #ceSub{opacity:1}
-  html.rm #celebrate .ce-glow{opacity:.7}
-  html.rm #celebrate #ceTitle .bar{transform:scaleX(1)}
-  html.rm #ceParticles{display:none}
-  html.rm #celebrate.leaving{transition:none}
+  html.rm #endOverlay.show .panel,html.rm #endOverlay.show .end-trophy,
+  html.rm .end-trophy .glow,html.rm #endOverlay.show .end-kicker,
+  html.rm #endOverlay.show #endTitle,html.rm #endOverlay.show #endSub,
+  html.rm #endOverlay.show .end-stars svg,
+  html.rm #endOverlay.show .end-stats{animation:none;opacity:1}
+  html.rm #endParticles{display:none}

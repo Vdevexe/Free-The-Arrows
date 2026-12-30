@@ -3,13 +3,14 @@ import { key } from "../game/solver.js";
 import { TOTAL, store } from "../state/persistence.js";
 import { completedCountIn, currentLevelIn } from "../state/progression.js";
 import { dailyLevelForDate, dailyStatus, dateKey, effectiveStreak, recordActivityIn } from "../state/streak.js";
-import { animating, board, dailyKey, dailyMode, endMode, hearts, level } from "../state/game-state.js";
+import { animating, board, dailyKey, dailyMode, endActionTaken, endMode, endNextAction, hearts, level } from "../state/game-state.js";
 import { reducedMotion, starsByLevel } from "./themes.js";
 import { loadLevel } from "../game/session.js";
 import { resize } from "../game/renderer.js";
 import { isLevelUnlocked, lockedMessage, showToast } from "./levels.js";
 import { HAPTIC, escapeSound, haptic, music, musicOn, playSfx, sfxOn, stopMusic, tone, unlockAudio } from "../audio/audio.js";
 import { paintSettings } from "./settings.js";
+import { closeEndOverlay } from "./celebration.js";
 
 /* ================= daily puzzle + streak + home screen =================
    One dense board per day, same for everyone (date-seeded pick from
@@ -273,25 +274,16 @@ document.getElementById("playBtn").onclick=()=>{
   startFromHome(cur>TOTAL?TOTAL:cur);
 };
 document.getElementById("nextBtn").onclick=()=>{
-  if(animating)return;
-  document.getElementById("endOverlay").classList.remove("show");
-  if(endMode==="complete"&&dailyMode){
-    let startLevel=1;
-    while(startLevel<TOTAL&&(starsByLevel[startLevel]||0)>0)startLevel++;
-    loadLevel(startLevel);
-  }
-  else if(endMode==="complete"){
-    let target=level>=TOTAL?1:level+1;
-    /* replaying an old completed level: Next must not step into a
-       locked level, so fall back to the current level */
-    if(!isLevelUnlocked(target))target=Math.min(currentLevel(),TOTAL);
-    loadLevel(target);
-  }
-  else loadLevel(level,{daily:dailyMode});
+  if(animating||endActionTaken)return;
+  endActionTaken=true;closeEndOverlay();
+  const a=endNextAction;
+  if(a&&a.type==="levels")showLevels();
+  else if(a&&a.type==="level")loadLevel(a.target);
+  else loadLevel(level,{daily:dailyMode}); /* Try Again */
 };
 document.getElementById("replayBtn").onclick=()=>{
-  if(animating)return;
-  document.getElementById("endOverlay").classList.remove("show");
+  if(animating||endActionTaken)return;
+  endActionTaken=true;closeEndOverlay();
   loadLevel(level,{daily:dailyMode});
 };
 window.addEventListener("resize",resize);

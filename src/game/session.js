@@ -1,10 +1,10 @@
 /* src/game/session.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { difficultyForLevel, generateLevel } from "./level-data.js";
 import { dateKey } from "../state/streak.js";
-import { animKind, animToken, animating, blockerMarkId, board, bufferedTapId, bumpForgiven, dailyKey, dailyMode, endMode, escapeLadder, fadeIn, hearts, hintIds, hintSignature, hintsUsed, holdPreviewId, introOrder, introStart, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
+import { animKind, animToken, animating, blockerMarkId, board, bufferedTapId, dailyKey, dailyMode, endMode, escapeLadder, fadeIn, hearts, hintIds, hintSignature, hintsUsed, introOrder, introStart, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
 import { COL, reducedMotion } from "../ui/themes.js";
 import { resetView, resize, runIntroLoop } from "./renderer.js";
-import { cancelCelebration } from "../ui/celebration.js";
+import { cancelEndEffects } from "../ui/celebration.js";
 
 export const canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
 export let cellX=48,cellY=64,baseOx=0,baseOy=0,viewW=0,viewH=0,dpr=1;
@@ -19,13 +19,13 @@ export function heartSvg(full){
 
 export function loadLevel(n,opts){
   animToken++; /* invalidate any in-flight animation callbacks */
-  cancelCelebration();
+  cancelEndEffects();
+  document.getElementById("endOverlay").classList.remove("show");
   dailyMode=!!(opts&&opts.daily);
   dailyKey=dailyMode?dateKey(new Date()):null;
   level=n;board=generateLevel(n);hearts=3;mistakes=0;hintsUsed=0;endMode=null;
   removedStack=[];hintIds=new Set();hintSignature=null;
   blockerMarkId=null;pressedId=null;bufferedTapId=null;
-  holdPreviewId=null;bumpForgiven=false;
   animating=false;animKind=null;escapeLadder=0;
   document.getElementById("damageFlash").classList.remove("show");
   document.getElementById("app").classList.remove("shake");

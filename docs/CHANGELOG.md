@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — logo, bug fixes, Level Complete redesign
+- Final logo everywhere: favicon + Apple touch icon, desktop home
+  header mark, Settings About (`public/assets/logo/logo.svg`).
+- Bug fixes from playtesting: every blocked collision loses exactly
+  1 heart (free-first-bump removed); tap/click always releases the
+  arrow — hold-preview lane removed, only Hint shows a path;
+  Settings gets a sticky header with close X at the top-right.
+- Level Complete is now one seamless centred modal (Trophy Pop
+  integrated): trophy, LEVEL N COMPLETE kicker, PERFECT! / EXCELLENT!
+  / WELL DONE! / NICE WORK! (CHAPTER COMPLETE! / YOU DID IT!),
+  3 arc SVG stars, 2x2 stats grid (arrows/hearts/mistakes/hints),
+  Play Level N+1 primary, Replay | Levels secondary. Out of Hearts
+  uses the same modal. Buttons work from the first frame.
+
 ## Unreleased — project restructure
 - Split the single-file build into a structured project: ES modules in
   `src/` (game / ui / state / audio / styles), frozen levels in

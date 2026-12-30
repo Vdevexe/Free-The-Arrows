@@ -1,11 +1,11 @@
 /* src/game/gameplay.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key, laneCells, occMap } from "./solver.js";
-import { animating, blockerMarkId, board, bufferedTapId, bumpForgiven, escapeLadder, hearts, hintIds, hintSignature, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
+import { animating, blockerMarkId, board, bufferedTapId, escapeLadder, hearts, hintIds, hintSignature, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
 import { damageFeedback, updateHud } from "./session.js";
 import { draw } from "./renderer.js";
 import { animateBump, animateEscape } from "./animation.js";
 import { levelComplete, levelFailed } from "../ui/celebration.js";
-import { HAPTIC, bumpSound, escapeSound, haptic, playSfx } from "../audio/audio.js";
+import { HAPTIC, bumpSound, escapeSound, haptic } from "../audio/audio.js";
 
 /* ================= gameplay ================= */
 /* first blocker in the arrow's own lane, or null when the way out is
@@ -42,30 +42,21 @@ export function tryEscape(arrow){
     });
   }else{
     const blocker=board.arrows.find(a=>a.id===info.blockerId);
-    /* fairness: first bump free on the gentle opening levels and on
-       every dense board from level 31 (90+ moves, 3 hearts) */
-    const forgiven=(level<=5||level>=31)&&!bumpForgiven;
-    if(forgiven)bumpForgiven=true;
-    else{hearts--;mistakes++;}
+    /* every blocked collision costs exactly 1 heart, every time,
+       on every level — no free first bump */
+    hearts--;mistakes++;
     escapeLadder=0;
     updateHud(); /* heart loss shows immediately, not after the collide */
-    if(!forgiven){
-      const heartsEl=document.getElementById("hearts");
-      heartsEl.classList.remove("pop");void heartsEl.offsetWidth;
-      heartsEl.classList.add("pop");
-      damageFeedback(hearts); /* red edge flash + shake + heart drain */
-    }
-    if(forgiven){playSfx("bump",0.18);haptic(HAPTIC.bump,2)}
-    else{bumpSound();haptic(HAPTIC.collide,3)}
+    const heartsEl=document.getElementById("hearts");
+    heartsEl.classList.remove("pop");void heartsEl.offsetWidth;
+    heartsEl.classList.add("pop");
+    damageFeedback(hearts); /* red edge flash + shake + heart drain */
+    bumpSound();haptic(HAPTIC.collide,3)
     animateBump(arrow,blocker,info.gap,()=>{
       updateHud();
       if(hearts<=0)levelFailed();
     },info.cell);
   }
-}
-export function starsHtml(n,still){
-  return [0,1,2].map(i=>'<span class="'+(i<n?"":"empty")+(still?" static":"")+
-    '" style="animation-delay:'+(i*160)+'ms">\u2605</span>').join("");
 }
 export function shapeLabel(shape){
   if(!shape)return null;

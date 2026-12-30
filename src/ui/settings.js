@@ -39,6 +39,7 @@ export function closeSettings(){settingsOverlay.classList.remove("show")}
 document.getElementById("settingsBtn").onclick=openSettings;
 document.getElementById("homeSettingsBtn").onclick=openSettings;
 document.getElementById("settingsCloseBtn").onclick=closeSettings;
+document.getElementById("settingsXBtn").onclick=closeSettings;
 settingsOverlay.addEventListener("pointerdown",e=>{
   if(e.target===settingsOverlay)closeSettings();
 });

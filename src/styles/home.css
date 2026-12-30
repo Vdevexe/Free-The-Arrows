@@ -11,6 +11,8 @@
   .home-top{display:flex;align-items:center;justify-content:space-between;
     gap:12px;min-height:52px;flex:0 0 auto}
   .home-brand{display:none;align-items:center;gap:14px;min-width:0}
+  .home-brand .logo-mark{width:46px;height:48px;flex:0 0 auto;display:block;
+    filter:drop-shadow(0 3px 8px var(--shadow-soft))}
   .home-brand .wordmark{font-size:15px;font-weight:800;letter-spacing:.30em;
     text-transform:uppercase;white-space:nowrap}
   .home-brand .wordmark .u{border-bottom:4px solid var(--blue);padding-bottom:4px}

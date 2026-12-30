@@ -1,5 +1,5 @@
 /* src/game/renderer.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
-import { animToken, animating, blockerMarkId, board, bufferedTapId, fadeIn, hintIds, holdPreviewId, introOrder, introStart, pressedId } from "../state/game-state.js";
+import { animToken, animating, blockerMarkId, board, bufferedTapId, fadeIn, hintIds, introOrder, introStart, pressedId } from "../state/game-state.js";
 import { COL, reducedMotion } from "../ui/themes.js";
 import { baseOx, baseOy, canvas, cellX, cellY, dpr, view, viewH, viewW } from "./session.js";
 import { blockerInfo } from "./gameplay.js";
@@ -164,10 +164,10 @@ export function draw(anim){
     }
     ctx.fill();
   }
-  /* hold preview: a soft halo along the exit lane (no text, no chips).
-     Blue = the way out is clear, amber = something is in the way. */
-  const previewId=holdPreviewId!=null?holdPreviewId:
-    (hintIds.size===1?[...hintIds][0]:null);
+  /* hint lane: a soft halo along the hinted arrow's exit lane
+     (no text, no chips). Only Hint shows a path — tapping an
+     arrow releases it, it never just previews the lane. */
+  const previewId=hintIds.size===1?[...hintIds][0]:null;
   if(previewId!=null&&!anim){
     const held=board.arrows.find(a=>a.id===previewId);
     if(held){

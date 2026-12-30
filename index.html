@@ -12,9 +12,9 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches))
   document.documentElement.classList.add("rm")}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg">
+<link rel="apple-touch-icon" href="assets/logo/logo.svg">
 <title>Free the Arrows</title>
 <link rel="stylesheet" href="src/styles/main.css">
-</head>
 </head>
 <body>
 <div id="app">
@@ -56,47 +56,13 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
   </div>
   <div class="damage-vignette" id="lowHealthVignette" aria-hidden="true"></div>
   <div class="damage-vignette" id="damageFlash" aria-hidden="true"></div>
-  <div id="celebrate" role="status" aria-label="">
-    <div id="ceParticles" aria-hidden="true"></div>
-    <div class="ce-center" aria-hidden="true">
-      <div id="ceTrophyWrap"><div class="ce-glow"></div>
-        <svg viewBox="0 0 118 106" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="ceGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FFD94D"/><stop offset=".55" stop-color="#F2B705"/>
-              <stop offset="1" stop-color="#DE9A00"/>
-            </linearGradient>
-          </defs>
-          <path d="M28 14 H16 a4 4 0 0 0-4 4 c0 14 8 24 20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
-          <path d="M90 14 h12 a4 4 0 0 1 4 4 c0 14-8 24-20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
-          <path d="M27 6 h64 v26 c0 17-13 29-32 29 S27 49 27 32 Z" fill="url(#ceGold)" stroke="#B97E00" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M59 20 l4.6 9.3 10.3 1.5-7.4 7.3 1.7 10.2-9.2-4.8-9.2 4.8 1.7-10.2-7.4-7.3 10.3-1.5 Z" fill="#FFF3C4"/>
-          <path d="M52 61 h14 l2.5 13 h-19 Z" fill="#DE9A00"/>
-          <rect x="40" y="74" width="38" height="9" rx="4.5" fill="url(#ceGold)" stroke="#B97E00" stroke-width="2"/>
-          <rect x="32" y="87" width="54" height="12" rx="6" fill="#1463E8" style="fill:var(--blue)"/>
-        </svg>
-      </div>
-      <div id="ceHearts"></div>
-      <div id="ceStars"></div>
-      <h2 id="ceTitle"><span id="ceTitleText">Level Complete</span><span class="bar"></span></h2>
-      <p id="ceSub"></p>
-    </div>
-    <div id="ceSkip" aria-hidden="true">Tap to continue</div>
-  </div>
 </div>
 
 <div class="overlay show is-new" id="homeOverlay">
   <div class="home-shell">
     <div class="home-top">
       <div class="home-brand" aria-hidden="true">
-        <svg width="86" height="38" viewBox="0 0 86 38" fill="none">
-          <path d="M6 32 V16 H22" style="stroke:var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M22 8 L31 16 L22 24 Z" style="fill:var(--ink)"/>
-          <path d="M43 34 V11" style="stroke:var(--blue)" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M36 11 L43 2 L50 11 Z" style="fill:var(--blue)"/>
-          <path d="M80 32 V18 H64" style="stroke:var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M64 10 L55 18 L64 26 Z" style="fill:var(--ink)"/>
-        </svg>
+        <img class="logo-mark" src="assets/logo/logo.svg" alt="" width="46" height="48">
         <span class="wordmark"><span class="u">Free</span> the Arrows</span>
       </div>
       <div class="streak none" id="streakIndicator" role="status" aria-label="No streak yet">
@@ -204,7 +170,7 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
       </div>
       <div class="how-item">
         <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M29 40 V15" style="stroke:var(--blue)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/><path d="M20 15 L29 3 L38 15 Z" style="fill:var(--blue)"/><circle cx="29" cy="40" r="4.5" style="fill:var(--ink)"/></svg></span>
-        <p><b>Hold to preview.</b> <span class="sub">Press and hold an arrow to see its lane before you commit.</span></p>
+        <p><b>Stuck? Use a Hint.</b> <span class="sub">Hint highlights an arrow that can escape and shows its lane.</span></p>
       </div>
       <div class="how-item">
         <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M20 34 L10 42 M10 42 h9 M10 42 v-9" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 12 L48 4 M48 4 h-9 M48 4 v9" style="stroke:var(--blue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="23" r="4" style="fill:var(--ink)"/></svg></span>
@@ -258,20 +224,54 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div class="overlay" id="endOverlay">
+<div class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
   <div class="panel">
-    <h1 id="endTitle">Level Complete</h1>
-    <div class="stars" id="endStars"></div>
-    <p id="endText"></p>
-    <button class="big-btn" id="nextBtn">Next Level</button>
-    <button class="ghost-btn" id="replayBtn">Replay</button>
-    <button class="ghost-btn" id="endLevelsBtn">Levels</button>
+    <div id="endParticles" aria-hidden="true"></div>
+    <div class="end-trophy" id="endTrophy" aria-hidden="true"><div class="glow"></div>
+      <svg viewBox="0 0 118 106" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="endGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFD94D"/><stop offset=".55" stop-color="#FFB800"/>
+            <stop offset="1" stop-color="#DE9A00"/>
+          </linearGradient>
+        </defs>
+        <path d="M28 14 H16 a4 4 0 0 0-4 4 c0 14 8 24 20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
+        <path d="M90 14 h12 a4 4 0 0 1 4 4 c0 14-8 24-20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
+        <path d="M27 6 h64 v26 c0 17-13 29-32 29 S27 49 27 32 Z" fill="url(#endGold)" stroke="#B97E00" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M59 20 l4.6 9.3 10.3 1.5-7.4 7.3 1.7 10.2-9.2-4.8-9.2 4.8 1.7-10.2-7.4-7.3 10.3-1.5 Z" fill="#FFF3C4"/>
+        <path d="M52 61 h14 l2.5 13 h-19 Z" fill="#DE9A00"/>
+        <rect x="40" y="74" width="38" height="9" rx="4.5" fill="url(#endGold)" stroke="#B97E00" stroke-width="2"/>
+        <rect x="32" y="87" width="54" height="12" rx="6" style="fill:var(--blue)"/>
+      </svg>
+    </div>
+    <p class="end-kicker" id="endKicker">Level 1 Complete</p>
+    <h1 id="endTitle">Excellent!</h1>
+    <p id="endSub"></p>
+    <div class="end-stars" id="endStars" role="img" aria-label="3 of 3 stars"></div>
+    <div class="end-stats" id="endStats">
+      <div class="end-stat"><span class="end-stat-num" data-stat="arrows">0</span><span class="end-stat-lbl">Arrows freed</span></div>
+      <div class="end-stat"><span class="end-stat-num" data-stat="hearts">0</span><span class="end-stat-lbl">Hearts kept</span></div>
+      <div class="end-stat"><span class="end-stat-num" data-stat="mistakes">0</span><span class="end-stat-lbl">Mistakes</span></div>
+      <div class="end-stat"><span class="end-stat-num" data-stat="hints">0</span><span class="end-stat-lbl">Hints</span></div>
+    </div>
+    <button class="end-primary" id="nextBtn"></button>
+    <div class="end-secondary">
+      <button id="replayBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg>Replay</button>
+      <button id="endLevelsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Levels</button>
+    </div>
   </div>
 </div>
 
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings">
+
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="panel">
-    <h1>Settings<span class="bar"></span></h1>
+    <div class="settings-head">
+      <h1>Settings<span class="bar"></span></h1>
+      <button class="home-icon-btn settings-close" id="settingsXBtn" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
 
     <div class="set-sec">Theme</div>
     <div class="theme-row" role="group" aria-label="Theme">
@@ -353,14 +353,14 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
           <path d="M18 14 L26 3 L34 14 Z" style="fill:var(--blue)"/>
           <circle cx="26" cy="38" r="4" style="fill:var(--ink)"/>
         </svg>
-        <p><b>Hold an arrow</b> to preview its lane before you commit. Pinch to zoom, drag to pan. Hint, Undo and Restart are below the board.</p>
+        <p><b>Stuck?</b> Tap Hint to highlight an arrow that can escape. Pinch to zoom, drag to pan. Undo and Restart are below the board.</p>
       </div>
     </div>
     <button class="set-link" id="resetBtn"><span>Reset progress</span></button>
     <p id="resetNote" role="status"></p>
 
     <button class="big-btn" id="settingsCloseBtn" style="margin-top:16px">Done</button>
-    <div class="about"><b>Free the Arrows</b><br>Version 1.0 &middot; 1000 levels &middot; Daily Puzzle</div>
+    <div class="about"><img class="logo-mark" src="assets/logo/logo.svg" alt="Free the Arrows logo" width="52" height="54"><b>Free the Arrows</b><br>Version 1.0 &middot; 1000 levels &middot; Daily Puzzle</div>
   </div>
 </div>
 <script type="module" src="src/main.js"></script>
