@@ -96,3 +96,51 @@
     .end-stars svg.centre{width:58px;height:58px}
     .end-stat-num{font-size:26px}
   }
+  /* Short screens (<=600px tall, e.g. 320x568): shrink the trophy,
+     stars, spacing and buttons so Replay | Levels is fully visible
+     without scrolling. Normal-height screens are unchanged. */
+  @media (max-height:600px){
+    #endOverlay{padding:12px}
+    #endOverlay .panel{max-height:calc(100dvh - 24px);border-radius:24px;
+      padding:18px 20px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px)}
+    .end-trophy{width:68px;height:62px;margin-bottom:2px}
+    .end-trophy svg{width:68px;height:62px}
+    .end-trophy .glow{inset:-18px -26px}
+    #endOverlay .end-kicker{font-size:12px}
+    #endTitle{margin-top:4px;font-size:clamp(30px,9.5vw,40px)}
+    #endSub{margin-top:5px;font-size:13.5px}
+    .end-stars{gap:8px;margin:10px 0 2px;min-height:58px}
+    .end-stars svg{width:46px;height:46px;margin-top:9px}
+    .end-stars svg.centre{width:54px;height:54px;margin-top:0}
+    .end-stats{margin:12px 0 14px}
+    .end-stat{padding:10px 6px 9px}
+    .end-stat-num{font-size:27px}
+    .end-stat-lbl{font-size:10.5px;letter-spacing:.1em}
+    #endOverlay .end-primary{min-height:54px;font-size:18px}
+    .end-secondary{margin-top:6px}
+    .end-secondary button{min-height:48px;font-size:15.5px}
+    .end-secondary svg{width:18px;height:18px}
+  }
+  /* Landscape phones (short + wide): two columns — trophy/message/stars
+     left, stats and actions right — so everything fits at ~320px tall. */
+  @media (max-height:450px) and (min-width:480px){
+    #endOverlay{padding:10px}
+    #endOverlay .panel{width:min(96vw,640px);max-width:640px;
+      max-height:calc(100dvh - 20px);
+      padding:16px 24px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+      display:grid;grid-template-columns:1fr 1.1fr;column-gap:28px;
+      align-items:center;
+      grid-template-areas:"trophy stats" "kicker stats" "title primary"
+        "sub primary" "stars secondary"}
+    .end-trophy{grid-area:trophy;width:64px;height:58px;margin-bottom:0}
+    .end-trophy svg{width:64px;height:58px}
+    #endOverlay .end-kicker{grid-area:kicker;margin-top:4px}
+    #endTitle{grid-area:title;font-size:30px}
+    #endSub{grid-area:sub}
+    .end-stars{grid-area:stars;margin:6px 0 0;min-height:52px}
+    .end-stars svg{width:42px;height:42px;margin-top:8px}
+    .end-stars svg.centre{width:49px;height:49px;margin-top:0}
+    .end-stats{grid-area:stats;margin:0}
+    #endOverlay .end-primary{grid-area:primary;align-self:center}
+    .end-secondary{grid-area:secondary;align-self:center}
+  }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — small-height completion modal
+- Level Complete modal fits short screens without scrolling:
+  compact trophy/stars/spacing/buttons at max-height 600px
+  (Replay | Levels fully visible, e.g. 320x568), and a
+  two-column layout for landscape phones
+  (max-height 450px + min-width 480px). Normal screens unchanged.
+
 ## Unreleased — logo, bug fixes, Level Complete redesign
 - Final logo everywhere: favicon + Apple touch icon, desktop home
   header mark, Settings About (`public/assets/logo/logo.svg`).
