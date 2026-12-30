@@ -1,5 +1,7 @@
 # Free the Arrows
 
+<p align="center"><img src="public/assets/logo/logo.svg" alt="Free the Arrows logo" width="160"></p>
+
 Original arrow-escape puzzle game for web (Android via Capacitor later).
 Tap an arrow: if the lane ahead of its head is clear it escapes along its
 own bent path; if blocked it collides and you lose a heart. Clear every
