@@ -1,6 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300">
-<rect width="900" height="300" fill="#FAF8F0"/>
-<g transform="translate(30,30) scale(0.47)"><rect width="512" height="512" rx="112" fill="#FFFFFF"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 360 V250 H250" stroke="#111" stroke-width="42"/><path d="M256 400 V150" stroke="#1463EB" stroke-width="48"/></g><path d="M256 92 L316 178 H196 Z" fill="#1463EB"/><path d="M250 250 L206 214 V286 Z" fill="#111"/></g>
-<text x="300" y="135" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="900" fill="#111111">FREE THE</text>
-<text x="300" y="215" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="900" fill="#1463EB">ARROWS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300">
+  <rect width="980" height="300" fill="#FAF8F0"/>
+  <g transform="translate(25,25) scale(0.488)">
+    <rect width="512" height="512" rx="112" fill="#0A1633"/>
+    <g fill="none" stroke-width="54" stroke-linejoin="round">
+      <path d="M118 218 V146 Q118 118 146 118 H238" stroke="#FAF3E3"/>
+      <path d="M118 294 V394 Q118 422 146 422 H202" stroke="#FAF3E3"/>
+      <path d="M394 218 V366 Q394 394 366 394 H306" stroke="#FAF3E3"/>
+      <path d="M176 394 V306 Q176 278 204 278 H292 Q320 278 320 250 V146 Q320 118 348 118 H382" stroke="#2E9BFF"/>
+    </g>
+    <path d="M292 118 L232 76 V160 Z" fill="#FAF3E3"/>
+    <path d="M118 240 L76 300 H160 Z" fill="#FAF3E3"/>
+    <path d="M394 164 L352 224 H436 Z" fill="#FAF3E3"/>
+    <path d="M436 118 L376 72 V164 Z" fill="#2E9BFF"/>
+  </g>
+  <text x="315" y="138" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="900" fill="#111111">FREE THE</text>
+  <text x="315" y="222" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="900" fill="#1463EB">ARROWS</text>
 </svg>
