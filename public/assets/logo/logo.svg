@@ -1,13 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0A1633"/>
-  <g fill="none" stroke-width="54" stroke-linejoin="round">
-    <path d="M118 218 V146 Q118 118 146 118 H238" stroke="#FAF3E3"/>
-    <path d="M118 294 V394 Q118 422 146 422 H202" stroke="#FAF3E3"/>
-    <path d="M394 218 V366 Q394 394 366 394 H306" stroke="#FAF3E3"/>
-    <path d="M176 394 V306 Q176 278 204 278 H292 Q320 278 320 250 V146 Q320 118 348 118 H382" stroke="#2E9BFF"/>
-  </g>
-  <path d="M292 118 L232 76 V160 Z" fill="#FAF3E3"/>
-  <path d="M118 240 L76 300 H160 Z" fill="#FAF3E3"/>
-  <path d="M394 164 L352 224 H436 Z" fill="#FAF3E3"/>
-  <path d="M436 118 L376 72 V164 Z" fill="#2E9BFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="1536" viewBox="0 0 1472 1536" role="img" aria-labelledby="title">
+<title id="title">Free The Arrows</title>
+<defs>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="23"/></filter>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="10"/></filter>
+ <radialGradient id="navy"><stop stop-color="#000b2c"/><stop offset="1" stop-color="#010b28"/></radialGradient>
+ <path id="panel" d="M330 80H1148C1303 80 1415 202 1415 361V1212C1415 1374 1305 1493 1150 1493L327 1492C174 1492 64 1375 64 1212L65 361C65 203 174 80 330 80Z"/>
+ <path id="escape" d="M438.5 1094V904Q438.5 783.5 562 783.5H806Q850.5 783.5 850.5 744V414Q850.5 291 973 291H1144V207L1329.5 356 1149.5 506.5 1146 417.5H1016Q975.5 417.5 975.5 459V789Q975.5 910 854 910H600Q559.5 910 559.5 951V1094Z"/>
+ <clipPath id="inside"><use href="#escape"/></clipPath>
+</defs>
+<rect width="1472" height="1536" fill="#faf2ea"/>
+<use href="#panel" transform="translate(0 24)" fill="#5a3a18" opacity=".21" filter="url(#shadow)"/>
+<use href="#panel" fill="url(#navy)"/>
+<g fill="#f9efe6" id="ivory">
+ <path id="top" d="M212 584V439C212 346 270 293.5 370 293.5L660.5 291.5V213L812.5 344 660 479V409.5L410 411.5Q335 411.5 335 483V584Z"/>
+ <path id="left" d="M149 802L278 634.5 412 802H341V1116Q341 1165 389 1165H573V1284.5H350Q222.5 1284.5 222.5 1155V802Z"/>
+ <path id="fork" d="M647 1320.5V1124Q647 991 781 991H1055Q1105 991 1105 942V716H1031L1160 549.5 1294 716H1223.5V985Q1223.5 1109 1099 1109H814Q768.5 1109 768.5 1154V1207H1150.5V1132L1301 1260 1150.5 1392V1320.5Z"/>
+</g>
+<g id="blue">
+ <use href="#escape" fill="#0674ff" opacity=".34" filter="url(#glow)"/>
+ <use href="#escape" fill="#209bfc"/>
+ <g clip-path="url(#inside)"><use href="#escape" fill="none" stroke="#69d6ff" stroke-width="16" opacity=".55" filter="url(#soft)"/></g>
+ <use href="#escape" fill="none" stroke="#47bbff" stroke-width="2" stroke-linejoin="round" opacity=".7"/>
+</g>
 </svg>
