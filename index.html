@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF8F0">
+<script>try{var t=localStorage.getItem("fta_theme");
+if(t==="sepia"||t==="dark"||t==="white")document.documentElement.dataset.theme=t;
+var rm=localStorage.getItem("fta_reduced_motion");
+if(rm==="on"||(rm==null&&window.matchMedia&&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches))
+  document.documentElement.classList.add("rm")}catch(e){}</script>
+<link rel="icon" href="data:,">
+<title>Free the Arrows</title>
+<link rel="stylesheet" href="src/styles/main.css">
+</head>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="leftInfo">
+      <div id="hearts" role="img" aria-label="3 of 3 hearts"></div>
+      <div id="arrowCount" role="img" aria-label="9 arrows left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 L16.8 7.2"/><path d="M10.6 6.2 H18 V13.6"/><path d="M7 17 L3.4 16.1 M7 17 L8 20.6 M9.6 14.4 L6 13.5 M9.6 14.4 L10.6 18"/></svg>
+        <span id="leftLabel" aria-hidden="true">9</span>
+      </div>
+    </div>
+    <div id="topPill"><span id="levelLabel">Level 1</span><span id="diffLabel">Normal</span></div>
+    <div id="headerBtns">
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    </button>
+    <button class="icon-btn" id="menuBtn" aria-label="Levels">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    </div>
+  </header>
+  <div id="progress" role="progressbar" aria-label="Arrows freed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
+  <div id="boardWrap">
+    <canvas id="board" role="img" aria-label="Puzzle board. Tap an arrow to free it. Pinch or scroll to zoom; drag to pan when zoomed."></canvas>
+  </div>
+  <div id="controls">
+    <button class="ctl" id="hintBtn">
+      <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span id="hintBadge" aria-hidden="true">3</span></span>
+      <span class="lbl">Hint</span>
+    </button>
+    <button class="ctl" id="undoBtn">
+      <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg></span>
+      <span class="lbl">Undo</span>
+    </button>
+    <button class="ctl" id="restartBtn">
+      <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></span>
+      <span class="lbl">Restart</span>
+    </button>
+  </div>
+  <div class="damage-vignette" id="lowHealthVignette" aria-hidden="true"></div>
+  <div class="damage-vignette" id="damageFlash" aria-hidden="true"></div>
+  <div id="celebrate" role="status" aria-label="">
+    <div id="ceParticles" aria-hidden="true"></div>
+    <div class="ce-center" aria-hidden="true">
+      <div id="ceTrophyWrap"><div class="ce-glow"></div>
+        <svg viewBox="0 0 118 106" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ceGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFD94D"/><stop offset=".55" stop-color="#F2B705"/>
+              <stop offset="1" stop-color="#DE9A00"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 14 H16 a4 4 0 0 0-4 4 c0 14 8 24 20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
+          <path d="M90 14 h12 a4 4 0 0 1 4 4 c0 14-8 24-20 27" stroke="#C98A00" stroke-width="7" stroke-linecap="round"/>
+          <path d="M27 6 h64 v26 c0 17-13 29-32 29 S27 49 27 32 Z" fill="url(#ceGold)" stroke="#B97E00" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M59 20 l4.6 9.3 10.3 1.5-7.4 7.3 1.7 10.2-9.2-4.8-9.2 4.8 1.7-10.2-7.4-7.3 10.3-1.5 Z" fill="#FFF3C4"/>
+          <path d="M52 61 h14 l2.5 13 h-19 Z" fill="#DE9A00"/>
+          <rect x="40" y="74" width="38" height="9" rx="4.5" fill="url(#ceGold)" stroke="#B97E00" stroke-width="2"/>
+          <rect x="32" y="87" width="54" height="12" rx="6" fill="#1463E8" style="fill:var(--blue)"/>
+        </svg>
+      </div>
+      <div id="ceHearts"></div>
+      <div id="ceStars"></div>
+      <h2 id="ceTitle"><span id="ceTitleText">Level Complete</span><span class="bar"></span></h2>
+      <p id="ceSub"></p>
+    </div>
+    <div id="ceSkip" aria-hidden="true">Tap to continue</div>
+  </div>
+</div>
+
+<div class="overlay show is-new" id="homeOverlay">
+  <div class="home-shell">
+    <div class="home-top">
+      <div class="home-brand" aria-hidden="true">
+        <svg width="86" height="38" viewBox="0 0 86 38" fill="none">
+          <path d="M6 32 V16 H22" style="stroke:var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 8 L31 16 L22 24 Z" style="fill:var(--ink)"/>
+          <path d="M43 34 V11" style="stroke:var(--blue)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M36 11 L43 2 L50 11 Z" style="fill:var(--blue)"/>
+          <path d="M80 32 V18 H64" style="stroke:var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M64 10 L55 18 L64 26 Z" style="fill:var(--ink)"/>
+        </svg>
+        <span class="wordmark"><span class="u">Free</span> the Arrows</span>
+      </div>
+      <div class="streak none" id="streakIndicator" role="status" aria-label="No streak yet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="flame" d="M12 2.5c.6 3.2-.7 5.2-2.3 7C8.2 11.2 7 12.8 7 15a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.3-.3 1-.9 1.8-1.9 2.3.4-3.4-.1-7.4-1.5-10.5zM12 21.5A6.5 6.5 0 0 1 5.5 15c0-2.8 1.6-4.9 3.1-6.7C10.3 6.3 11.7 4.6 11.4 2c2.9 2 4.6 5.2 4.9 8.6.7-.6 1.2-1.4 1.5-2.4 1.7 1.9 2.7 4.2 2.7 6.8A6.5 6.5 0 0 1 12 21.5z"/></svg>
+        <span id="streakText">Start a streak</span>
+      </div>
+      <div class="home-top-right">
+        <button class="home-icon-btn" id="homeSoundBtn" aria-label="Sound on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path id="soundWaves" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="home-icon-btn" id="homeSettingsBtn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <main class="home-main">
+      <h1 class="home-title home-anim" style="--d:0ms">Free the<span class="blue">Arrows</span></h1>
+
+      <div class="home-preview home-anim" style="--d:70ms">
+        <div class="preview-board" id="previewBoard">
+          <svg viewBox="0 0 340 300" role="group" aria-label="Try it: free the blue arrow">
+            <g class="dots" id="previewDots" aria-hidden="true"></g>
+            <g class="escape-dots" aria-hidden="true">
+              <circle cx="170" cy="72" r="4.5"/><circle cx="170" cy="52" r="4.5"/>
+              <circle cx="170" cy="32" r="4.5"/><circle cx="170" cy="12" r="4.5"/>
+            </g>
+            <circle class="pulse-ring" cx="170" cy="208" r="34" aria-hidden="true"/>
+            <circle class="pulse-ring r2" cx="170" cy="208" r="34" aria-hidden="true"/>
+            <circle class="pulse-ring r3" cx="170" cy="208" r="34" aria-hidden="true"/>
+            <g class="p-arrow p-black" data-dir="right" tabindex="0" role="button" aria-label="Black arrow pointing right">
+              <path class="shaft" d="M52 152 V98 H102"/><path class="head" d="M102 84 L126 98 L102 112 Z"/>
+            </g>
+            <g class="p-arrow p-black" data-dir="left" tabindex="0" role="button" aria-label="Black arrow pointing left">
+              <path class="shaft" d="M288 152 V98 H238"/><path class="head" d="M238 84 L214 98 L238 112 Z"/>
+            </g>
+            <g class="p-arrow p-black" data-dir="up" tabindex="0" role="button" aria-label="Black arrow pointing up">
+              <path class="shaft" d="M48 262 H92 V224"/><path class="head" d="M78 224 L92 200 L106 224 Z"/>
+            </g>
+            <g class="p-arrow p-black" data-dir="right" tabindex="0" role="button" aria-label="Black arrow pointing right">
+              <path class="shaft" d="M132 278 V242 H182"/><path class="head" d="M182 228 L206 242 L182 256 Z"/>
+            </g>
+            <g class="p-arrow p-black" data-dir="up" tabindex="0" role="button" aria-label="Black arrow pointing up">
+              <path class="shaft" d="M292 262 H248 V224"/><path class="head" d="M234 224 L248 200 L262 224 Z"/>
+            </g>
+            <g class="p-arrow p-blue" id="previewBlue" tabindex="0" role="button" aria-label="Blue arrow pointing up. Activate to free it.">
+              <path class="shaft" d="M170 216 V108"/><path class="head" d="M153 108 L170 82 L187 108 Z"/>
+            </g>
+          </svg>
+        </div>
+        <p class="preview-caption"><span class="cap-mobile" id="previewCaption">Tap the blue arrow to free it.</span><span class="cap-desktop">Click an arrow to try it</span></p>
+      </div>
+
+      <div class="level-progress home-anim" style="--d:70ms" id="levelProgress" role="group" aria-label="Level progress"></div>
+
+      <button class="home-play home-anim" style="--d:140ms" id="playBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.8C8 3.3 7 3.9 7 4.8z"/></svg>
+        <span id="playLabel">Play Level 1</span>
+      </button>
+
+      <button class="home-daily home-anim" style="--d:190ms" id="dailyBtn" aria-label="Daily Puzzle, ready to play">
+        <span class="d-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 2.8V6M16 2.8V6"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="14" r="1.15"/><circle cx="12" cy="14" r="1.15"/><circle cx="16.5" cy="14" r="1.15"/><circle cx="7.5" cy="17.6" r="1.15"/><circle cx="12" cy="17.6" r="1.15"/></g></svg>
+        </span>
+        <span class="d-text">
+          <span class="d-title">Daily Puzzle</span>
+          <span class="d-status" id="dailyStatus">Ready to play</span>
+        </span>
+        <span class="weekly" id="weeklyTracker" aria-hidden="true"></span>
+        <span class="d-play" id="dailyPlayLabel">Play daily</span>
+        <span class="d-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+        <span class="d-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      </button>
+
+      <button class="home-action home-anim" style="--d:230ms" id="homeLevelsBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+        <span>Levels</span>
+      </button>
+      <button class="home-action home-anim" style="--d:260ms" id="homeHowBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor" stroke="none"/></svg>
+        <span>How to play</span>
+      </button>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="howOverlay" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="panel">
+    <button class="home-icon-btn how-close" id="howCloseBtn" aria-label="Close how to play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h1 id="howTitle">How to play<span class="bar"></span></h1>
+    <div class="how-list">
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M14 42 V26 H30" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 17 L42 26 L30 35 Z" style="fill:var(--ink)"/><circle cx="48" cy="38" r="5" style="fill:var(--blue)"/></svg></span>
+        <p><b>Tap an arrow to release it.</b> <span class="sub">On desktop, click it.</span></p>
+      </div>
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M29 42 V16" style="stroke:var(--blue)" stroke-width="5" stroke-linecap="round"/><path d="M20 16 L29 4 L38 16 Z" style="fill:var(--blue)"/><g style="fill:var(--dot)"><circle cx="10" cy="12" r="2.4"/><circle cx="48" cy="12" r="2.4"/><circle cx="10" cy="30" r="2.4"/><circle cx="48" cy="30" r="2.4"/></g></svg></span>
+        <p><b>Clear lane, clean escape.</b> <span class="sub">An arrow flies out when nothing blocks the path ahead of its head.</span></p>
+      </div>
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M6 30 H26" style="stroke:var(--red)" stroke-width="5" stroke-linecap="round"/><path d="M26 21 L38 30 L26 39 Z" style="fill:var(--red)"/><path d="M47 8 V40" style="stroke:var(--amber)" stroke-width="5.5" stroke-linecap="round"/></svg></span>
+        <p><b>Order matters.</b> <span class="sub">A blocked arrow bumps and costs a heart — free the blockers first. You have 3 hearts.</span></p>
+      </div>
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M29 40 V15" style="stroke:var(--blue)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/><path d="M20 15 L29 3 L38 15 Z" style="fill:var(--blue)"/><circle cx="29" cy="40" r="4.5" style="fill:var(--ink)"/></svg></span>
+        <p><b>Hold to preview.</b> <span class="sub">Press and hold an arrow to see its lane before you commit.</span></p>
+      </div>
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><path d="M20 34 L10 42 M10 42 h9 M10 42 v-9" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 12 L48 4 M48 4 h-9 M48 4 v9" style="stroke:var(--blue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="23" r="4" style="fill:var(--ink)"/></svg></span>
+        <p><b>Pinch to zoom.</b> <span class="sub">Two fingers zoom in and out; drag to pan around big boards.</span></p>
+      </div>
+      <div class="how-item">
+        <span class="how-art" aria-hidden="true"><svg width="58" height="46" viewBox="0 0 58 46" fill="none"><rect x="19" y="4" width="20" height="34" rx="10" style="stroke:var(--ink)" stroke-width="4"/><path d="M29 11 v7" style="stroke:var(--blue)" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <p><b>On desktop:</b> <span class="sub">click to release, scroll to zoom, drag to pan. Hint, Undo and Restart sit below the board.</span></p>
+      </div>
+    </div>
+    <button class="big-btn" id="howGotItBtn">Got it!</button>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+  <div class="panel">
+    <div class="levels-head">
+      <h1 id="levelsTitle">Levels<span class="bar"></span></h1>
+      <div class="levels-head-btns">
+        <button class="levels-icon-btn" id="levelsSearchBtn" aria-label="Search for a level" aria-expanded="false" aria-controls="levelsSearchRow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+        <button class="levels-icon-btn" id="levelsCloseBtn" aria-label="Close levels">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="levelsSearchRow">
+      <input id="levelJumpInput" type="number" min="1" max="1000" inputmode="numeric"
+        placeholder="Level number" aria-label="Go to level number">
+      <button id="levelJumpBtn">Go</button>
+    </div>
+    <div class="chapter-wrap">
+      <select id="chapterSelect" aria-label="Chapter"></select>
+    </div>
+    <div id="levelGrid"></div>
+    <div class="levels-pager">
+      <button class="levels-page-btn" id="levelsPrevBtn" aria-label="Previous levels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span id="levelsRange" aria-live="polite">1–12</span>
+      <button class="levels-page-btn" id="levelsNextBtn" aria-label="Next levels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <button class="big-btn" id="levelsPlayBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.8C8 3.3 7 3.9 7 4.8z"/></svg>
+      <span id="levelsPlayLabel">Play Level 1</span>
+    </button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="endOverlay">
+  <div class="panel">
+    <h1 id="endTitle">Level Complete</h1>
+    <div class="stars" id="endStars"></div>
+    <p id="endText"></p>
+    <button class="big-btn" id="nextBtn">Next Level</button>
+    <button class="ghost-btn" id="replayBtn">Replay</button>
+    <button class="ghost-btn" id="endLevelsBtn">Levels</button>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="panel">
+    <h1>Settings<span class="bar"></span></h1>
+
+    <div class="set-sec">Theme</div>
+    <div class="theme-row" role="group" aria-label="Theme">
+      <button class="theme-choice" data-theme-choice="white" aria-pressed="true">
+        <span class="tick" aria-hidden="true">&#10003;</span>
+        <span class="pv" style="background:#FAF6EE"><svg width="76" height="52" viewBox="0 0 76 52" fill="none" aria-hidden="true"><path d="M13 44 V24 H31" stroke="#121212" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 15 L43 24 L31 33 Z" fill="#121212"/><path d="M58 46 V19" stroke="#1463E8" stroke-width="5" stroke-linecap="round"/><path d="M49 19 L58 6 L67 19 Z" fill="#1463E8"/><path d="M24 47.5s-4.4-2.9-5.9-5.5c-.9-1.8.2-4.2 2.5-4.2 1.3 0 2.2.7 2.7 1.5.2.4.6.4.8 0 .5-.8 1.4-1.5 2.7-1.5 2.3 0 3.4 2.4 2.5 4.2-1.5 2.6-5.3 5.5-5.3 5.5z" fill="#E5484D" transform="translate(0,-1) scale(.92)"/></svg></span>
+        <span class="tname">White</span><span class="tdesc">Classic poster</span>
+      </button>
+      <button class="theme-choice" data-theme-choice="sepia" aria-pressed="false">
+        <span class="tick" aria-hidden="true">&#10003;</span>
+        <span class="pv" style="background:#F4E7CD"><svg width="76" height="52" viewBox="0 0 76 52" fill="none" aria-hidden="true"><path d="M13 44 V24 H31" stroke="#4A2E18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 15 L43 24 L31 33 Z" fill="#4A2E18"/><path d="M58 46 V19" stroke="#1756C4" stroke-width="5" stroke-linecap="round"/><path d="M49 19 L58 6 L67 19 Z" fill="#1756C4"/><path d="M24 47.5s-4.4-2.9-5.9-5.5c-.9-1.8.2-4.2 2.5-4.2 1.3 0 2.2.7 2.7 1.5.2.4.6.4.8 0 .5-.8 1.4-1.5 2.7-1.5 2.3 0 3.4 2.4 2.5 4.2-1.5 2.6-5.3 5.5-5.3 5.5z" fill="#D63A2F" transform="translate(0,-1) scale(.92)"/></svg></span>
+        <span class="tname">Sepia</span><span class="tdesc">Warm paper</span>
+      </button>
+      <button class="theme-choice" data-theme-choice="dark" aria-pressed="false">
+        <span class="tick" aria-hidden="true">&#10003;</span>
+        <span class="pv" style="background:#101623"><svg width="76" height="52" viewBox="0 0 76 52" fill="none" aria-hidden="true"><path d="M13 44 V24 H31" stroke="#F2F5FA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 15 L43 24 L31 33 Z" fill="#F2F5FA"/><path d="M58 46 V19" stroke="#5B9BFF" stroke-width="5" stroke-linecap="round"/><path d="M49 19 L58 6 L67 19 Z" fill="#5B9BFF"/><path d="M24 47.5s-4.4-2.9-5.9-5.5c-.9-1.8.2-4.2 2.5-4.2 1.3 0 2.2.7 2.7 1.5.2.4.6.4.8 0 .5-.8 1.4-1.5 2.7-1.5 2.3 0 3.4 2.4 2.5 4.2-1.5 2.6-5.3 5.5-5.3 5.5z" fill="#FF6B6F" transform="translate(0,-1) scale(.92)"/></svg></span>
+        <span class="tname">Dark</span><span class="tdesc">Night board</span>
+      </button>
+    </div>
+
+    <div class="set-sec">Sound</div>
+    <div class="set-row">
+      <div class="txt"><div class="name">Music</div>
+      <div class="desc">Background music</div></div>
+      <button class="switch" id="musicToggle" role="switch" aria-checked="true" aria-label="Music"><span class="knob"></span></button>
+    </div>
+    <div class="vol-row">
+      <div class="vol-head"><label for="musicVol">Music volume</label><span class="val" id="musicVolVal">60%</span></div>
+      <input type="range" id="musicVol" min="0" max="100" step="1" value="60" aria-label="Music volume">
+    </div>
+    <div class="set-row">
+      <div class="txt"><div class="name">Sound effects</div>
+      <div class="desc">Taps, escapes and celebrations</div></div>
+      <button class="switch" id="sfxToggle" role="switch" aria-checked="true" aria-label="Sound effects"><span class="knob"></span></button>
+    </div>
+    <div class="vol-row">
+      <div class="vol-head"><label for="sfxVol">Effects volume</label><span class="val" id="sfxVolVal">70%</span></div>
+      <input type="range" id="sfxVol" min="0" max="100" step="1" value="70" aria-label="Sound effects volume">
+    </div>
+
+    <div class="set-sec">Feel</div>
+    <div class="set-row">
+      <div class="txt"><div class="name">Vibration</div>
+      <div class="desc">Gentle buzz on taps and bumps. Works even with sound off.</div></div>
+      <button class="switch" id="vibrationToggle" role="switch" aria-checked="true" aria-label="Vibration"><span class="knob"></span></button>
+    </div>
+    <div class="set-row">
+      <div class="txt"><div class="name">Reduced motion</div>
+      <div class="desc">Calmer animations, no shake or confetti</div></div>
+      <button class="switch" id="motionToggle" role="switch" aria-checked="false" aria-label="Reduced motion"><span class="knob"></span></button>
+    </div>
+
+    <div class="set-sec">Game</div>
+    <button class="set-link" id="howBtn" aria-expanded="false" aria-controls="howPanel">
+      <span>How to play</span><span class="chev" aria-hidden="true">&#8250;</span>
+    </button>
+    <div id="howPanel" hidden>
+      <div class="how-row">
+        <svg width="52" height="44" viewBox="0 0 52 44" fill="none" aria-hidden="true">
+          <path d="M12 40 V24 H28" style="stroke:var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M28 16 L39 24 L28 32 Z" style="fill:var(--ink)"/>
+          <path d="M45 40 V15" style="stroke:var(--blue)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M37 15 L45 4 L53 15 Z" style="fill:var(--blue)" transform="translate(-4,0)"/>
+        </svg>
+        <p><b>Tap an arrow.</b> If the lane ahead of its head is clear, it escapes. Free every arrow to clear the level.</p>
+      </div>
+      <div class="how-row">
+        <svg width="52" height="44" viewBox="0 0 52 44" fill="none" aria-hidden="true">
+          <path d="M6 30 H26" style="stroke:var(--red)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M26 22 L37 30 L26 38 Z" style="fill:var(--red)"/>
+          <path d="M43 8 V40" style="stroke:var(--amber)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M16 16s-4.4-2.9-5.9-5.5C9.2 8.7 10.3 6.3 12.6 6.3c1.3 0 2.2.7 2.7 1.5.2.4.6.4.8 0 .5-.8 1.4-1.5 2.7-1.5 2.3 0 3.4 2.4 2.5 4.2C19.8 13.1 16 16 16 16z" style="fill:var(--red)"/>
+        </svg>
+        <p><b>Blocked arrows bump</b> into whatever is in the way and cost you a heart. You have 3 hearts per level.</p>
+      </div>
+      <div class="how-row">
+        <svg width="52" height="44" viewBox="0 0 52 44" fill="none" aria-hidden="true">
+          <path d="M26 38 V14" style="stroke:var(--blue)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 7"/>
+          <path d="M18 14 L26 3 L34 14 Z" style="fill:var(--blue)"/>
+          <circle cx="26" cy="38" r="4" style="fill:var(--ink)"/>
+        </svg>
+        <p><b>Hold an arrow</b> to preview its lane before you commit. Pinch to zoom, drag to pan. Hint, Undo and Restart are below the board.</p>
+      </div>
+    </div>
+    <button class="set-link" id="resetBtn"><span>Reset progress</span></button>
+    <p id="resetNote" role="status"></p>
+
+    <button class="big-btn" id="settingsCloseBtn" style="margin-top:16px">Done</button>
+    <div class="about"><b>Free the Arrows</b><br>Version 1.0 &middot; 1000 levels &middot; Daily Puzzle</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

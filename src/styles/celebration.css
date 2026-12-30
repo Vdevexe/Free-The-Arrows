@@ -1,0 +1,84 @@
+/* ===== Trophy Pop celebration =====
+     Plays over the emptied board the moment the last arrow has escaped:
+     the trophy bounces in with a soft golden glow (no shine band, no
+     ring/circle animation), confetti cannons fire from both bottom
+     corners — stars/arrows/shapes shoot upward, decelerate, fade out
+     near the top and never fall back — then hearts pop, stars stamp
+     one by one, title + subtitle, and the results sheet rises.
+     ~2.6s total, tap anywhere to skip to the sheet.
+     Reduced motion: everything fades in together, no particles. */
+  #celebrate{position:absolute;inset:0;z-index:8;display:none;overflow:hidden;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #celebrate.show{display:block}
+  #celebrate.leaving{opacity:0;pointer-events:none;transition:opacity .28s ease}
+  #celebrate.leaving #ceSkip{display:none}
+  #ceParticles{position:absolute;inset:0;pointer-events:none}
+  .ce-particle{position:absolute;opacity:0;pointer-events:none;line-height:0;
+    will-change:transform,opacity}
+  .ce-particle svg{display:block}
+  .ce-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+    width:min(92%,430px);text-align:center;pointer-events:none;padding:18px 10px;
+    background:radial-gradient(ellipse at center,var(--ce-halo-1) 0%,var(--ce-halo-2) 54%,var(--ce-halo-3) 76%)}
+  #ceTrophyWrap{position:relative;width:118px;height:106px;margin:0 auto 2px;opacity:0}
+  /* soft diffused golden glow behind the cup — fades in, never a ring */
+  .ce-glow{position:absolute;inset:-30px -42px;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse at center,rgba(242,183,5,.42) 0%,rgba(242,183,5,.16) 46%,rgba(242,183,5,0) 72%);
+    filter:blur(7px)}
+  #celebrate.go .ce-glow{animation:ceGlow .75s .06s ease-out both}
+  @keyframes ceGlow{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+  #ceTrophyWrap svg{position:relative;display:block;width:118px;height:106px;
+    filter:drop-shadow(0 7px 12px rgba(201,138,0,.35))}
+  #celebrate.go #ceTrophyWrap{
+    animation:ceTrophyPop .68s cubic-bezier(.22,1,.36,1) both,
+      ceTrophyBob 1.7s .92s ease-in-out infinite alternate}
+  @keyframes ceTrophyPop{0%{transform:scale(0) translateY(30px) rotate(-7deg);opacity:0}
+    45%{transform:scale(1.17) translateY(-9px) rotate(2.5deg);opacity:1}
+    65%{transform:scale(.93) translateY(3px) rotate(-1deg);opacity:1}
+    83%{transform:scale(1.05) translateY(-3px) rotate(.5deg);opacity:1}
+    100%{transform:scale(1) translateY(0) rotate(0);opacity:1}}
+  @keyframes ceTrophyBob{from{transform:translateY(0) scale(1);opacity:1}
+    to{transform:translateY(-5px) scale(1.015);opacity:1}}
+  #ceHearts{display:flex;justify-content:center;gap:7px;min-height:33px;margin-top:4px}
+  #ceHearts svg{width:31px;height:31px;display:block;opacity:0;
+    filter:drop-shadow(0 2px 4px var(--heart-shadow))}
+  #ceHearts svg.in{animation:ceHeartPop .5s cubic-bezier(.34,1.8,.64,1) both}
+  @keyframes ceHeartPop{0%{transform:scale(0) rotate(-16deg);opacity:0}
+    60%{transform:scale(1.32) rotate(5deg);opacity:1}
+    100%{transform:scale(1) rotate(0);opacity:1}}
+  #ceStars{font-size:49px;letter-spacing:10px;line-height:1.12;color:var(--yellow);
+    margin:2px 0 0;text-shadow:0 3px 0 rgba(201,138,0,.28)}
+  #ceStars span{display:inline-block;opacity:0}
+  #ceStars span.empty{color:var(--empty-star);text-shadow:none}
+  #ceStars span.stamp{animation:ceStarStamp .42s cubic-bezier(.22,1,.36,1) both}
+  #ceStars span.fadein{animation:ceFade .35s ease both}
+  @keyframes ceStarStamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}
+    55%{transform:scale(.9) rotate(3deg);opacity:1}
+    78%{transform:scale(1.12) rotate(-2deg)}
+    100%{transform:scale(1) rotate(0);opacity:1}}
+  @keyframes ceFade{from{opacity:0}to{opacity:1}}
+  #ceTitle{margin:5px 0 0;font-size:clamp(28px,8vw,39px);font-weight:850;
+    letter-spacing:.01em;text-transform:uppercase;line-height:1.05;opacity:0}
+  #ceTitle .bar{display:block;width:74px;height:5px;border-radius:99px;
+    background:var(--blue);margin:9px auto 0;transform:scaleX(0)}
+  #ceTitle.in{animation:ceTitlePop .45s cubic-bezier(.34,1.56,.64,1) both}
+  #ceTitle.in .bar{animation:ceBar .4s .12s cubic-bezier(.22,1,.36,1) both}
+  @keyframes ceTitlePop{0%{transform:scale(1.7);opacity:0}
+    60%{transform:scale(.96);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes ceBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #ceSub{margin:11px 0 0;font-size:15.5px;font-weight:700;color:var(--muted);
+    line-height:1.45;opacity:0}
+  #ceSub.in{animation:ceSubUp .4s cubic-bezier(.22,1,.36,1) both}
+  @keyframes ceSubUp{from{transform:translateY(12px);opacity:0}
+    to{transform:translateY(0);opacity:1}}
+  #ceSkip{position:absolute;left:0;right:0;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 112px);
+    text-align:center;font-size:12px;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);opacity:0;pointer-events:none}
+  #celebrate.go #ceSkip{animation:ceFade .4s 1.05s ease both}
+  /* reduced motion: fade only, no particles / bounce / stamp */
+  #celebrate.rm #ceParticles,#celebrate.rm #ceSkip{display:none}
+  #celebrate.rm .ce-center{animation:ceFade .3s ease both}
+  #celebrate.rm #ceTrophyWrap,#celebrate.rm #ceHearts svg,
+  #celebrate.rm #ceStars span,#celebrate.rm #ceTitle,
+  #celebrate.rm #ceSub{opacity:1;animation:none}
+  #celebrate.rm .ce-glow{opacity:.7;animation:none}
+  #celebrate.rm #ceTitle .bar{transform:scaleX(1);animation:none}

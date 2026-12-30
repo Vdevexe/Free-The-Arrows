@@ -1,0 +1,123 @@
+/* ===== settings ===== */
+  #settingsOverlay{align-items:flex-start;padding:18px 14px;z-index:20}
+  #settingsOverlay .panel{max-width:440px;max-height:calc(100dvh - 36px);
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    text-align:left;padding:26px 22px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 20px)}
+  #settingsOverlay h1{font-size:26px}
+  #settingsOverlay h1 .bar{display:block;width:52px;height:5px;border-radius:99px;
+    background:var(--blue);margin-top:8px}
+  .set-sec{font-size:11px;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted);margin:22px 0 4px}
+  /* minmax(0,1fr) + shrinkable previews: the 3 cards always fit
+     exactly inside the panel — fixed-size artwork used to force the
+     row wider than the panel and cut the Dark card off. */
+  .theme-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .theme-choice{border:1.5px solid var(--line);border-radius:18px;min-width:0;width:100%;
+    background:var(--card);padding:8px 8px 10px;cursor:pointer;color:var(--ink);
+    position:relative;transition:transform .18s cubic-bezier(.34,1.56,.64,1),border-color .15s}
+  .theme-choice:active{transform:scale(.96)}
+  .theme-choice .pv{display:block;border-radius:11px;padding:7px 4px 5px}
+  .theme-choice .pv svg{display:block;margin:0 auto;width:100%;height:auto;max-width:76px}
+  .theme-choice .tname{display:block;margin-top:8px;font-size:14px;font-weight:800;line-height:1.2}
+  .theme-choice .tdesc{display:block;font-size:11px;color:var(--muted);margin-top:1px;line-height:1.25}
+  .theme-choice.selected{border:2.5px solid var(--blue);padding:7px 7px 9px}
+  .theme-choice .tick{position:absolute;top:5px;right:5px;width:22px;height:22px;z-index:1;
+    border-radius:50%;background:var(--btn-bg);color:var(--btn-ink);
+    font-size:13px;font-weight:900;line-height:22px;text-align:center;
+    display:none;border:2px solid var(--bg)}
+  .theme-choice.selected .tick{display:block}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px 2px;border-top:1px solid var(--line)}
+  .set-row .txt{min-width:0}
+  .set-row .name{font-size:16px;font-weight:700}
+  .set-row .desc{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+  .switch{flex:0 0 auto;width:54px;height:32px;border-radius:99px;padding:0;
+    border:1.5px solid var(--line);background:var(--ctl-active);cursor:pointer;
+    position:relative;transition:background .18s ease,border-color .18s ease}
+  .switch .knob{position:absolute;top:3px;left:3px;width:23px;height:23px;
+    border-radius:50%;background:var(--muted);
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .18s ease}
+  .switch[aria-checked="true"]{background:var(--btn-bg);border-color:var(--btn-bg)}
+  .switch[aria-checked="true"] .knob{transform:translateX(22px);background:var(--btn-ink)}
+  .vol-row{padding:2px 2px 12px}
+  .vol-head{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13px;font-weight:700;color:var(--muted)}
+  .vol-head .val{font-size:14px;font-weight:800;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+  .vol-row input[type=range]{width:100%;height:34px;margin:0;cursor:pointer;
+    accent-color:var(--blue);background:transparent}
+  .set-link{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);
+    padding:15px 2px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
+  .set-link .chev{color:var(--muted);font-size:18px;line-height:1;
+    transition:transform .2s ease}
+  .set-link[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  #howPanel{border:1.5px solid var(--line);border-radius:18px;background:var(--card);
+    padding:6px 16px;margin:2px 0 8px}
+  .how-row{display:flex;align-items:center;gap:14px;padding:11px 0}
+  .how-row+.how-row{border-top:1px solid var(--line)}
+  .how-row svg{flex:0 0 auto}
+  .how-row p{margin:0;min-width:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+  .how-row p b{font-weight:800}
+  #resetBtn{color:var(--red)}
+  #resetBtn.armed{background:var(--red);color:#fff;border-radius:14px;
+    padding-left:12px;padding-right:12px}
+  #resetNote{font-size:12.5px;color:var(--muted);line-height:1.4;margin:0 2px 4px}
+  .about{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
+    text-align:center;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .about b{color:var(--ink);letter-spacing:.18em;text-transform:uppercase;font-size:11px}
+  /* phones (incl. large ones, where the old one-line pill overflowed):
+     slightly smaller fixed side columns so the pill always fits */
+  @media (max-width:520px){
+    header{padding-left:11px;padding-right:11px;gap:6px}
+    #hearts{gap:3px}
+    #topPill{padding:4px 10px 5px}
+    #headerBtns{gap:6px}
+    .icon-btn{width:37px;height:37px}
+    .panel{padding:28px 20px}
+    #settingsOverlay,#levelsOverlay{padding:14px 10px}
+    #settingsOverlay .panel,#levelsOverlay .panel{padding-left:18px;padding-right:18px}
+    .theme-row{gap:8px}
+    .theme-choice{padding:7px 6px 9px}
+    .theme-choice.selected{padding:6px 5px 8px}
+    .theme-choice .tname{font-size:13px}
+    .theme-choice .tdesc{font-size:10.5px}
+    #controls{padding-left:12px;padding-right:12px}
+  }
+  @media (max-width:360px){
+    header{padding-left:10px;padding-right:10px;gap:5px}
+    #hearts{gap:2px}
+    #headerBtns{gap:5px}
+    .icon-btn{width:34px;height:34px}
+    .icon-btn svg{width:16px;height:16px}
+    #settingsBtn svg{width:20px;height:20px}
+    #diffLabel{font-size:11.5px;letter-spacing:.1em}
+  }
+  /* reduced motion: html.rm is set from the Settings toggle
+     (defaulting to the system preference on first run) */
+  html.rm #progressFill,html.rm .icon-btn,html.rm .ctl .circle,
+  html.rm .big-btn,html.rm .ghost-btn,html.rm .lvl,html.rm .overlay,
+  html.rm .overlay .panel{transition:none}
+  html.rm .motif path,html.rm .motif polygon{stroke-dashoffset:0}
+  html.rm #boardWrap.enter,html.rm #topPill.pop,html.rm #leftLabel.tick,
+  html.rm .motif path,html.rm .motif polygon,
+  html.rm .overlay.show,html.rm .overlay.show .panel,
+  html.rm #endOverlay.show .panel,html.rm .big-btn.pulse,
+  html.rm #hearts.pop svg,html.rm #hearts svg.lost,
+  html.rm #hearts.low svg:first-child,html.rm #app.shake{animation:none}
+  /* damage reads as a faint static edge glow, no pulse or shake */
+  html.rm #damageFlash.show{animation:none;opacity:.4}
+  html.rm #app.low-health #lowHealthVignette{animation:none;opacity:.32}
+  html.rm .stars span{animation:starFade .25s ease both}
+  @keyframes starFade{from{opacity:0}to{opacity:1}}
+  html.rm #celebrate.go #ceTrophyWrap,html.rm #celebrate.go .ce-glow,
+  html.rm #ceHearts svg.in,html.rm #ceStars span.stamp,html.rm #ceTitle.in,
+  html.rm #ceTitle.in .bar,html.rm #ceSub.in,
+  html.rm #celebrate.go #ceSkip{animation:none}
+  html.rm #celebrate #ceTrophyWrap,html.rm #celebrate #ceHearts svg,
+  html.rm #celebrate #ceStars span,html.rm #celebrate #ceTitle,
+  html.rm #celebrate #ceSub{opacity:1}
+  html.rm #celebrate .ce-glow{opacity:.7}
+  html.rm #celebrate #ceTitle .bar{transform:scaleX(1)}
+  html.rm #ceParticles{display:none}
+  html.rm #celebrate.leaving{transition:none}
