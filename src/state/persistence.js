@@ -32,6 +32,9 @@ export function mergeRatings(saved, incoming){
 // Hold a reset generation for the lifetime of the current attempt. An old
 // window must never reinsert a score after another window reset the game.
 export let progressGeneration=store.get("fta_generation","");
+export function profileCurrent(){
+  return store.get("fta_generation",progressGeneration)===progressGeneration;
+}
 export function clearProgress(){
   progressGeneration=Date.now()+"-"+Math.random();
   store.set("fta_generation",progressGeneration);

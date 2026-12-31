@@ -68,7 +68,11 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 sandbox.window.matchMedia = () => ({ matches: false, addEventListener() {} });
-sandbox.window.addEventListener = () => {};
+const storageListeners = [];
+sandbox.window.addEventListener = (type, listener) => {
+  if (type === "storage") storageListeners.push(listener);
+};
+const notifyStorage = key => storageListeners.forEach(listener => listener({key}));
 sandbox.globalThis = sandbox;
 
 vm.createContext(sandbox);
@@ -120,11 +124,44 @@ ok("daily restores legal moves and costs", run("board.arrows.length") === count-
 els.get("undoBtn").onclick();
 ok("undo restored move", run("board.arrows.length") === count);
 const attempt = JSON.parse(storage.get("fta_attempt"));
+// A peer frees an arrow before this tab receives its storage event.
+const freeId = run("board.arrows.find(a=>!blockerInfo(a)).id");
+storage.set("fta_attempt", JSON.stringify({...attempt,removed:[freeId]}));
+hint.onclick();
+const shared = JSON.parse(storage.get("fta_attempt"));
+ok("hint preserves peer move", shared.removed[0] === freeId && shared.hintsUsed === 3);
+ok("peer move remains undoable", run("removedStack[0][0].id") === freeId);
+storage.set("fta_attempt", JSON.stringify(attempt));
+notifyStorage("fta_attempt");
+ok("peer undo refreshes live board", run("removedStack.length===0 && hintsUsed===2"));
+storage.set("fta_generation", "remote-reset");
+storage.delete("fta_attempt");
+run("saveDailyAttempt()");
+ok("stale Daily cannot restore reset", !storage.has("fta_attempt"));
+storage.delete("fta_generation");
 storage.set("fta_attempt", JSON.stringify({...attempt,removed:["invalid"]}));
 run("loadLevel(1,{daily:true,resume:true})");
 ok("invalid daily history discarded", run("hearts===3 && hintsUsed===0 && !removedStack.length"));
 run("hearts=0;saveDailyAttempt()");
 ok("expired attempt no longer offered", !storage.has("fta_attempt") && api.homeState().daily !== "in-progress");
+sandbox.location.hash = "#daily";
+sandbox.history = { replaceState(_state, _title, url) {
+  ok("reset preserves game path and query", url === "/game/?test");
+  sandbox.location.hash = "";
+} };
+sandbox.location.pathname = "/game/";
+sandbox.location.search = "?test";
+let reloaded = false;
+sandbox.location.reload = () => { reloaded = !sandbox.location.hash; };
+storage.set("fta_generation", "remote-reset");
+notifyStorage("fta_generation");
+ok("peer reset reloads without Daily link", reloaded);
+storage.delete("fta_generation");
+sandbox.location.hash = "#daily";
+els.get("resetBtn").onclick();
+els.get("resetBtn").onclick();
+ok("local reset clears Daily link and progress", !sandbox.location.hash &&
+   !storage.has("fta_attempt") && api.homeState().daily === "ready");
 // Completing the campaign makes View Levels the primary result action.
 // Canceling the picker must leave that action usable for a second visit.
 run("loadLevel(TOTAL); for(let n=1;n<TOTAL;n++) starsByLevel[n]=3; board.arrows=[]; levelComplete()");

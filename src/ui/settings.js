@@ -6,7 +6,7 @@ import { animating, board, level, pendingUnlock } from "../state/game-state.js";
 import { COL, applyReducedMotion, applyTheme, reducedMotion, starsByLevel, vibrationOn } from "./themes.js";
 import { canvas, loadLevel } from "../game/session.js";
 import { draw } from "../game/renderer.js";
-import { paintDailyBtn, paintSoundToggle } from "./home.js";
+import { clearGameRoute, paintDailyBtn, paintSoundToggle } from "./home.js";
 import { hasMusic, haptic, music, musicOn, musicVol, musicVolume, playSfx, sfxGain, sfxOn, sfxVol, sfxVolume, startMusic, stopMusic, tone, unlockAudio } from "../audio/audio.js";
 
 /* ================= settings screen =================
@@ -137,6 +137,7 @@ resetBtn.onclick=()=>{
     return;
   }
   disarmReset();
+  clearGameRoute();
   clearProgress();
   loadLevel(1);
   document.getElementById("homeOverlay").classList.add("show");
