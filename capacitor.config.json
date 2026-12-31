@@ -1,0 +1,17 @@
+{
+  "appId": "com.vdevexe.freethearrows",
+  "appName": "Free The Arrows",
+  "webDir": "dist-android",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 400,
+      "backgroundColor": "#010B28",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "native"
+    }
+  }
+}

@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const html = readFileSync(join(root, "dist/index.html"), "utf8");
+const android = process.argv.includes("--android");
+const html = readFileSync(join(root, android ? "dist-android/index.html" : "dist/index.html"), "utf8");
 const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 
 function makeEl() {
@@ -75,8 +76,28 @@ sandbox.window.addEventListener = (type, listener) => {
 const notifyStorage = key => storageListeners.forEach(listener => listener({key}));
 sandbox.globalThis = sandbox;
 
+// Exercise the packaged HTML against a simulated Capacitor bridge.
+const events = {};
+let minimized = false, savedProfile, impact;
+if (android) {
+  sandbox.localStorage = new Proxy(sandbox.localStorage, {
+    ownKeys: () => [...storage.keys()],
+    getOwnPropertyDescriptor: () => ({ configurable: true, enumerable: true })
+  });
+  sandbox.Capacitor = { Plugins: {
+    App: {
+      addListener(name, fn) { events[name] = fn; },
+      minimizeApp() { minimized = true; }
+    },
+    Haptics: { async impact(options) { impact = options.style; } },
+    Preferences: {
+      async get() { return { value: JSON.stringify({ fta_stars: '{"1":3}', unrelated: "skip" }) }; },
+      async set({value}) { savedProfile = JSON.parse(value); }
+    }
+  }};
+}
 vm.createContext(sandbox);
-vm.runInContext(script, sandbox, { filename: "dist-bundle.js" });
+await vm.runInContext(script, sandbox, { filename: "dist-bundle.js" });
 
 const api = sandbox.window.FreeTheArrows;
 if (!api) throw new Error("QA handle window.FreeTheArrows missing");
@@ -84,6 +105,29 @@ const checks = [];
 const ok = (name, cond) => { checks.push([name, !!cond]); if (!cond) throw new Error("FAIL: " + name); };
 
 ok("TOTAL is 1000", api.TOTAL === 1000);
+if (android) {
+  ok("restored game data only", api.currentLevel() === 2 && !storage.has("unrelated"));
+  ok("profile backup", savedProfile.fta_stars === '{"1":3}');
+  api.openSettings();
+  events.backButton();
+  ok("Back closes settings", !els.get("settingsOverlay").classList.contains("show"));
+  els.get("homeOverlay").classList.add("show");
+  events.backButton();
+  ok("Back minimizes from Home", minimized);
+  events.appStateChange({isActive:false});
+  events.appStateChange({isActive:true});
+  sandbox.performance = { now: () => 5000 };
+  els.get("vibrationToggle").onclick();
+  ok("disabled haptics stay silent", !impact);
+  els.get("vibrationToggle").onclick();
+  els.get("resetBtn").onclick();
+  els.get("resetBtn").onclick();
+  await new Promise(resolve => setImmediate(resolve));
+  ok("reset backed up", !savedProfile.fta_stars && api.currentLevel() === 1);
+  ok("native haptic", !!impact);
+  console.log("Android bridge smoke ok:", checks.map(([n]) => n).join("; "));
+  process.exit(0);
+}
 ok("level 1 unlocked, 2 locked (fresh)", api.isLevelUnlocked(1) && !api.isLevelUnlocked(2));
 ok("home state fresh", api.homeState().returning === false && api.homeState().current === 1);
 const b54 = api.generateLevel(54);
