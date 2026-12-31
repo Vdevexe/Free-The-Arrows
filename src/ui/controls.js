@@ -2,12 +2,12 @@
 import { blockersWithOcc, occMap } from "../game/solver.js";
 import { endMode, animToken, animating, blockerMarkId, board, bufferedTapId, dailyMode, fadeIn, hintIds, hintSignature, hintsUsed, level, removedStack } from "../state/game-state.js";
 import { reducedMotion } from "./themes.js";
-import { saveDailyAttempt, loadLevel, updateHud } from "../game/session.js";
+import { dailyAction, saveDailyAttempt, loadLevel, updateHud } from "../game/session.js";
 import { draw } from "../game/renderer.js";
 import { HAPTIC, haptic, hintSound, undoSound } from "../audio/audio.js";
 
 /* ================= controls ================= */
-document.getElementById("hintBtn").onclick=()=>{
+document.getElementById("hintBtn").onclick=()=>dailyAction(()=>{
   if(endMode||animating||hintsUsed>=3||!board.arrows.length)return;
   /* free arrow whose removal unblocks the most others */
   const occ=occMap(board.arrows);
@@ -41,8 +41,8 @@ document.getElementById("hintBtn").onclick=()=>{
       draw();requestAnimationFrame(pulse);
     })();
   }
-};
-document.getElementById("undoBtn").onclick=()=>{
+},{refreshHint:true});
+document.getElementById("undoBtn").onclick=()=>dailyAction(()=>{
   if(endMode||animating||!removedStack.length)return;
   const removed=removedStack.pop();
   board.arrows.push.apply(board.arrows,removed);
@@ -59,7 +59,7 @@ document.getElementById("undoBtn").onclick=()=>{
       else{fadeIn=null;draw()}
     })();
   }else fadeIn=null;
-};
-document.getElementById("restartBtn").onclick=()=>{
+});
+document.getElementById("restartBtn").onclick=()=>dailyAction(()=>{
   if(!endMode&&!animating){loadLevel(level,{daily:dailyMode});haptic(HAPTIC.button)}
-};
+});

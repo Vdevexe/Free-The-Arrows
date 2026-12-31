@@ -1,11 +1,11 @@
 /* src/ui/home.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key } from "../game/solver.js";
-import { TOTAL, store, mergeRatings, loadStars, progressGeneration } from "../state/persistence.js";
+import { TOTAL, store, mergeRatings, loadStars, profileCurrent } from "../state/persistence.js";
 import { completedCountIn, currentLevelIn } from "../state/progression.js";
 import { dailyLevelForDate, dailyStatus, dateKey, effectiveStreak, recordActivityIn } from "../state/streak.js";
 import { animating, board, dailyKey, dailyMode, endActionTaken, endMode, endNextAction, hearts, level } from "../state/game-state.js";
 import { reducedMotion, starsByLevel } from "./themes.js";
-import { loadLevel } from "../game/session.js";
+import { loadLevel, syncDailyAttempt } from "../game/session.js";
 import { resize } from "../game/renderer.js";
 import { isLevelUnlocked, lockedMessage, showToast, renderLevelsPage } from "./levels.js";
 import { hasMusic, HAPTIC, escapeSound, haptic, music, musicOn, playSfx, sfxOn, stopMusic, tone, unlockAudio } from "../audio/audio.js";
@@ -42,6 +42,7 @@ export function loadDailyState(){
   return st;
 }
 export function saveDailyState(st){
+  if(!profileCurrent())return;
   st.days=Array.from(new Set(st.days)).sort().slice(-90);
   store.set("fta_daily",JSON.stringify({
     last:st.last,streak:st.actStreak,total:st.total,
@@ -178,17 +179,27 @@ document.getElementById("dailyBtn").onclick=()=>{
 };
 renderHome();
 
+// A reload of #daily starts a puzzle, so remove game routes on both
+// sides of a reset. Preserve the deployment path and query string.
+export function clearGameRoute(){
+  if(location.hash==="#daily"||location.hash.startsWith("#level=")){
+    history.replaceState(history.state,"",location.pathname+location.search);
+  }
+}
 function syncProfile(){
-  if(store.get("fta_generation",progressGeneration)!==progressGeneration){
+  if(!profileCurrent()){
     // Drop the stale in-memory profile after another tab resets.
+    clearGameRoute();
     location.reload();
     return;
   }
+  syncDailyAttempt();
   starsByLevel=mergeRatings(starsByLevel,loadStars());
   if(document.getElementById("homeOverlay").classList.contains("show"))renderHome();
   if(document.getElementById("levelsOverlay").classList.contains("show"))renderLevelsPage(null);
 }
 window.addEventListener("storage",e=>{
+  if(e.key==="fta_attempt")syncDailyAttempt();
   if(["fta_stars","fta_generation","fta_daily"].includes(e.key))syncProfile();
 });
 let dayTimer;
@@ -296,12 +307,12 @@ document.getElementById("nextBtn").onclick=()=>{
   if(a&&a.type==="levels"){showLevels();return}
   endActionTaken=true;closeEndOverlay();
   if(a&&a.type==="level")loadLevel(a.target);
-  else loadLevel(level,{daily:dailyMode}); /* Try Again */
+  else loadLevel(level,{daily:dailyMode,resume:dailyMode}); /* Try Again */
 };
 document.getElementById("replayBtn").onclick=()=>{
   if(animating||endActionTaken)return;
   endActionTaken=true;closeEndOverlay();
-  loadLevel(level,{daily:dailyMode});
+  loadLevel(level,{daily:dailyMode,resume:dailyMode});
 };
 window.addEventListener("resize",resize);
 

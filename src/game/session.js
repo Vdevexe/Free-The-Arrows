@@ -1,9 +1,9 @@
 import { keyboardArrowId } from "./input.js";
 import { blockersOf } from "./solver.js";
-import { loadDailyState, saveDailyState } from "../ui/home.js";
+import { currentLevel, clearGameRoute, renderHome, loadDailyState, saveDailyState } from "../ui/home.js";
 /* src/game/session.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { difficultyForLevel, generateLevel } from "./level-data.js";
-import { store } from "../state/persistence.js";
+import { TOTAL, store, profileCurrent } from "../state/persistence.js";
 import { dateKey, dailyLevelForDate } from "../state/streak.js";
 import { animKind, animToken, animating, blockerMarkId, board, bufferedTapId, dailyKey, dailyMode, endMode, escapeLadder, fadeIn, hearts, hintIds, hintSignature, hintsUsed, introOrder, introStart, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
 import { COL, reducedMotion } from "../ui/themes.js";
@@ -21,23 +21,63 @@ export function heartSvg(full){
     :'<svg viewBox="0 0 24 24" fill="none" stroke="'+COL.emptyHeart+'" stroke-width="1.8" aria-hidden="true"><path d="'+HEART_PATH+'" transform="scale(.92) translate(1,0)"/></svg>';
 }
 
+// Compare against the exact snapshot we loaded, including Undo and Restart.
+// Reading a peer's move must never publish a second copy back to that peer.
+let dailySnapshot=null;
+export function syncDailyAttempt(){
+  if(!dailyMode||endMode||!profileCurrent()||dateKey(new Date())!==dailyKey)return false;
+  const latest=store.get("fta_attempt",null);
+  if(latest===dailySnapshot)return false;
+  if(latest===null){
+    // Another tab finished or lost this attempt.
+    clearGameRoute();
+    loadLevel(Math.min(currentLevel(),TOTAL));
+    document.getElementById("homeOverlay").classList.add("show");
+    renderHome();
+  }else{
+    loadLevel(level,{daily:true,resume:true});
+  }
+  return true;
+}
+
+// Recheck storage inside the lock even if the storage event hasn't arrived.
+// Never apply a queued move to a different board. Hints can be recomputed.
+export function dailyAction(action,{refreshHint=false}={}){
+  if(!dailyMode)return action();
+  const token=animToken;
+  const run=()=>{
+    if(token!==animToken||!profileCurrent()||endMode)return;
+    if(syncDailyAttempt()&&(!refreshHint||!dailyMode))return;
+    action();
+  };
+  if(!navigator.locks?.request)return run();
+  let entered=false;
+  return navigator.locks.request("fta-daily",()=>{entered=true;run()}).catch(error=>{
+    if(entered)throw error;
+    run(); // Lock access denied in a restricted WebView.
+  });
+}
+
 // Persist compact arrow IDs, not generated geometry. Restore only a legal
 // sequence for this date's frozen level, with a nonempty board left.
-export function saveDailyAttempt(){
-  if(!dailyMode||dateKey(new Date())!==dailyKey)return;
+export function saveDailyAttempt(escaping){
+  if(!dailyMode||!profileCurrent()||dateKey(new Date())!==dailyKey)return;
   if(hearts<=0||!board.arrows.length){
+    dailySnapshot=null;
     store.remove("fta_attempt");
     const st=loadDailyState();
     if(st.dailyStarted===dailyKey){st.dailyStarted=null;saveDailyState(st)}
     return;
   }
-  store.set("fta_attempt",JSON.stringify({
-    date:dailyKey,level,mistakes,hintsUsed,removed:removedStack.map(group=>group[0].id)
-  }));
+  const removed=removedStack.map(group=>group[0].id);
+  if(escaping)removed.push(escaping.id);
+  const snapshot=JSON.stringify({date:dailyKey,level,mistakes,hintsUsed,removed});
+  store.set("fta_attempt",snapshot);
+  dailySnapshot=store.get("fta_attempt",null)===snapshot?snapshot:null;
 }
 function resumeDaily(){
   let a;
-  try{a=JSON.parse(store.get("fta_attempt","null"))}catch{return}
+  try{a=JSON.parse(dailySnapshot)}catch{return}
   if(!a||a.level!==level||a.date!==dailyKey||!Array.isArray(a.removed)||
     a.removed.length>=board.arrows.length||!Number.isInteger(a.mistakes)||
     a.mistakes<0||a.mistakes>2||!Number.isInteger(a.hintsUsed)||
@@ -50,6 +90,7 @@ function resumeDaily(){
   }
   board.arrows=rem;removedStack=stack;
   mistakes=a.mistakes;hearts=3-mistakes;hintsUsed=a.hintsUsed;
+  return true;
 }
 export function loadLevel(n,opts){
   keyboardArrowId=null;
@@ -74,10 +115,11 @@ export function loadLevel(n,opts){
     return da-db;
   }).map((a,i)=>[a.id,i]));
   if(dailyMode){
-    if(opts.resume)resumeDaily();
+    dailySnapshot=store.get("fta_attempt",null);
+    const restored=opts.resume&&resumeDaily();
     const st=loadDailyState();
-    if(st.last!==dailyKey){st.dailyStarted=dailyKey;saveDailyState(st)}
-    saveDailyAttempt();
+    if(st.last!==dailyKey&&st.dailyStarted!==dailyKey){st.dailyStarted=dailyKey;saveDailyState(st)}
+    if(!restored)saveDailyAttempt();
   }
   fadeIn=null;
   document.getElementById("levelLabel").textContent=

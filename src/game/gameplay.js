@@ -2,7 +2,7 @@
 import { keyboardArrowId, keyboardSelection } from "./input.js";
 import { key, laneCells, occMap } from "./solver.js";
 import { endMode, animating, blockerMarkId, board, bufferedTapId, escapeLadder, hearts, hintIds, hintSignature, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
-import { saveDailyAttempt, damageFeedback, updateHud } from "./session.js";
+import { dailyAction, saveDailyAttempt, damageFeedback, updateHud } from "./session.js";
 import { draw } from "./renderer.js";
 import { animateBump, animateEscape } from "./animation.js";
 import { levelComplete, levelFailed } from "../ui/celebration.js";
@@ -23,19 +23,24 @@ export function blockerInfo(arrow){
 }
 export function tryEscape(arrow){
   if(endMode||hearts<=0||animating||!arrow)return;
-  if(!board.arrows.some(a=>a.id===arrow.id))return;
+  dailyAction(()=>attemptEscape(arrow));
+}
+function attemptEscape(arrow){
+  if(animating||hearts<=0||!board.arrows.includes(arrow))return;
   pressedId=null;
   const info=blockerInfo(arrow);
   if(!info){
     hintIds=new Set();hintSignature=null;blockerMarkId=null;
     escapeSound();
     haptic(HAPTIC.escape,2);
+    // Publish the accepted move under the input lock, before the animation
+    // gives another tab time to request a hint against the old board.
+    if(board.arrows.length>1)saveDailyAttempt(arrow);
     animateEscape([arrow],()=>{
       board.arrows=board.arrows.filter(a=>a.id!==arrow.id);
       removedStack.push([arrow]);
-      if(board.arrows.length)saveDailyAttempt();
       updateHud();draw();
-      if(!board.arrows.length){bufferedTapId=null;levelComplete();return}
+      if(!board.arrows.length){bufferedTapId=null;dailyAction(levelComplete);return}
       if(keyboardArrowId===arrow.id)keyboardSelection("Home");
       if(bufferedTapId!=null){
         const next=board.arrows.find(a=>a.id===bufferedTapId);
