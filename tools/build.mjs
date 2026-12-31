@@ -42,6 +42,12 @@ let css = "";
 for (const m of read("src/styles/main.css").matchAll(/@import "\.\/(.+?)";/g))
   css += `\n/* ---- src/styles/${m[1]} ---- */\n` + read("src/styles/" + m[1]);
 
+const android = process.argv.includes("--android");
+const output = android ? "dist-android" : "dist";
+if (android) {
+  js = read("src/android/bootstrap.js") + "\nbootAndroid((plugins, backup) => {\n" +
+    js + "\n" + read("src/android/controls.js") + "\n});";
+}
 let html = read("index.html")
   .replace('<link rel="stylesheet" href="src/styles/main.css">',
            () => `<style>${css}\n</style>`)
@@ -50,8 +56,10 @@ let html = read("index.html")
 if (html.includes("src/main.js") || html.includes("main.css"))
   throw new Error("index.html placeholders were not replaced");
 
-mkdirSync(join(root, "dist"), { recursive: true });
-writeFileSync(join(root, "dist/index.html"), html);
-cpSync(join(root, "public"), join(root, "dist"), { recursive: true });
-console.log(`built dist/index.html ${(statSync(join(root, "dist/index.html")).size / 1024).toFixed(0)} KB ` +
+// Let Capacitor apply native cutout/keyboard insets exactly once.
+if (android) html = html.replace("viewport-fit=cover", "viewport-fit=contain");
+mkdirSync(join(root, output), { recursive: true });
+writeFileSync(join(root, output, "index.html"), html);
+cpSync(join(root, "public"), join(root, output), { recursive: true });
+console.log(`built ${output}/index.html ${(statSync(join(root, output, "index.html")).size / 1024).toFixed(0)} KB ` +
             `(${order.length} modules, levels inlined, public/ copied)`);

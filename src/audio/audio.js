@@ -207,5 +207,11 @@ export function haptic(pattern,priority){
   const now=performance.now(),p=priority||1;
   if(now-lastHapticAt<80&&p<=lastHapticPriority)return;
   lastHapticAt=now;lastHapticPriority=p;
+  const nativeHaptics=window.Capacitor?.Plugins?.Haptics;
+  if(nativeHaptics){
+    const style=p>=3?"HEAVY":p===2?"MEDIUM":"LIGHT";
+    nativeHaptics.impact({style}).catch(()=>{});
+    return;
+  }
   try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}
 }
