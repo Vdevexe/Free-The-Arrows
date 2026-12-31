@@ -1,6 +1,6 @@
 /* src/ui/celebration.js — Level Complete modal; see docs/ARCHITECTURE.md */
 import { mulberry32 } from "../utils/rng.js";
-import { TOTAL, store } from "../state/persistence.js";
+import { TOTAL, saveBestScore } from "../state/persistence.js";
 import { animKind, animating, board, dailyMode, endActionTaken, endCountRaf, endMode, endNextAction, endTimers, hearts, hintsUsed, level, mistakes, pendingUnlock, removedStack } from "../state/game-state.js";
 import { COL, reducedMotion, starsByLevel } from "./themes.js";
 import { HEART_PATH, updateHud } from "../game/session.js";
@@ -144,6 +144,7 @@ function showEndModal(o){
   try{nextBtn.focus({preventScroll:true})}catch(e){}
 }
 export function levelComplete(){
+  if(endMode||hearts<=0||board.arrows.length)return;
   endMode="complete";
   const stars=mistakes===0&&hintsUsed===0?3:(mistakes<=1?2:1);
   const perfect=stars===3&&mistakes===0&&hintsUsed===0;
@@ -151,11 +152,11 @@ export function levelComplete(){
   const shapeName=shapeLabel(board.shape);
   const wasCompleted=(starsByLevel[level]||0)>0;
   const wasCurrent=level===currentLevel();
-  if((starsByLevel[level]||0)<stars){
+  if(!dailyMode&&(starsByLevel[level]||0)<stars){
     starsByLevel[level]=stars;
-    store.set("fta_stars",JSON.stringify(starsByLevel));
+    saveBestScore(level,stars);
   }
-  if(!wasCompleted&&wasCurrent){
+  if(!dailyMode&&!wasCompleted&&wasCurrent){
     /* the next first-uncompleted level just became available: when the
        player next opens Levels, its padlock opens on the grid */
     const nextCurrent=currentLevel();
@@ -165,21 +166,23 @@ export function levelComplete(){
   let streak=0;
   if(dailyMode){streak=recordDailyComplete();paintDailyBtn()}
   else{recordActivity();renderHome()}
-  const chapterFinal=!dailyMode&&level%100===0&&level<TOTAL;
-  const title=(!dailyMode&&level>=TOTAL)?"You Did It!":
+  const campaignDone=!dailyMode&&level===TOTAL&&currentLevel()>TOTAL;
+  const chapterFinal=!dailyMode&&level%100===0&&level<TOTAL&&
+    Array.from({length:100},(_,i)=>level-i).every(n=>starsByLevel[n]>0);
+  const title=campaignDone?"You Did It!":
     chapterFinal?"Chapter Complete!":
     perfect?"Perfect!":
-    stars===3?"Excellent!":stars===2?"Well Done!":"Nice Work!";
+    stars===2?"Well Done!":"Nice Work!";
   const kicker=dailyMode?"Daily Puzzle Complete":
     "Level "+level+" Complete";
   const subParts=[];
   if(shapeName)subParts.push(shapeName+" board");
   if(chapterFinal)subParts.push(
     CHAPTER_NAMES[Math.floor((level-1)/100)]+" chapter cleared");
-  if(!dailyMode&&level>=TOTAL)subParts.push("All 1000 levels cleared");
+  if(campaignDone)subParts.push("All 1000 levels cleared");
   if(dailyMode&&streak>1)subParts.push(streak+"-day streak");
   let nextAction,nextLabel;
-  if(!dailyMode&&level>=TOTAL){
+  if(campaignDone){
     nextAction={type:"levels"};nextLabel="View Levels";
   }else if(dailyMode){
     if(currentLevel()>TOTAL){nextAction={type:"levels"};nextLabel="View Levels"}
@@ -206,7 +209,7 @@ export function levelComplete(){
 }
 export function levelFailed(){
   endMode="failed";
-  animating=false;animKind=null;
+  animating=false;animKind=null;updateHud();
   const shapeName=shapeLabel(board.shape);
   showEndModal({trophy:false,
     kicker:dailyMode?"Daily Puzzle":"Level "+level,

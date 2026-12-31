@@ -277,3 +277,22 @@
   html.rm .preview-board .p-blue,html.rm .preview-board .p-black,
   html.rm .home-play,html.rm .home-daily,html.rm .home-action,
   html.rm .node,html.rm .home-icon-btn{transition:none}
+  @media (orientation:landscape) and (max-height:500px){
+    .home-shell{max-width:900px;padding:4px 16px}
+    .home-top{min-height:48px}
+    #homeOverlay.is-new .home-main,#homeOverlay.is-returning .home-main{
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:6px 12px;padding:2px 0}
+    #homeOverlay.is-new .home-main{grid-template-areas:
+      "title preview" "play preview" "daily levels"}
+    #homeOverlay.is-returning .home-main{grid-template-areas:
+      "title progress" "play daily" "levels how"}
+    .home-title{font-size:clamp(26px,9dvh,40px)}
+    .preview-board{width:min(33dvh,170px)}
+    .preview-caption{font-size:13px;margin-top:2px}
+    .home-play,.home-action,#homeOverlay.is-new .home-daily,
+    #homeOverlay.is-returning .home-daily{min-height:48px;padding:5px 8px;font-size:16px}
+    .level-progress{gap:2px;padding:0}
+    .node{width:34px;height:34px;font-size:14px}
+    .node.current{width:48px;height:48px;font-size:16px}
+  }

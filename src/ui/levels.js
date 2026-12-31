@@ -3,12 +3,11 @@ import { key } from "../game/solver.js";
 import { shapeForLevel } from "../game/level-data.js";
 import { TOTAL } from "../state/persistence.js";
 import { isCompletedIn, isUnlockedIn } from "../state/progression.js";
-import { animating, endActionTaken, level, pendingUnlock } from "../state/game-state.js";
+import { animating, level, pendingUnlock } from "../state/game-state.js";
 import { reducedMotion, starsByLevel } from "./themes.js";
 import { loadLevel } from "../game/session.js";
 import { completedCount, currentLevel } from "./home.js";
 import { haptic } from "../audio/audio.js";
-import { closeEndOverlay } from "./celebration.js";
 
 /* ================= levels screen =================
    4 x 3 grid, one 12-level page at a time, pagination bounded by the
@@ -25,8 +24,7 @@ export let levelsPageStart=1;
 export function isLevelCompleted(n){return isCompletedIn(starsByLevel,n)}
 export function isLevelUnlocked(n){return isUnlockedIn(starsByLevel,n,TOTAL)}
 export function lockedMessage(){
-  return "Complete Level "+Math.min(currentLevel(),TOTAL)+
-    " to unlock this level.";
+  return "Keep playing in order. Your next level is "+Math.min(currentLevel(),TOTAL)+".";
 }
 export let toastTimer=null;
 export function showToast(msg){
@@ -191,7 +189,7 @@ document.getElementById("levelsSearchBtn").onclick=()=>{
 };
 export function jumpToLevel(){
   const input=document.getElementById("levelJumpInput");
-  const n=parseInt(input.value,10);
+  const n=/^[0-9]+$/.test(input.value)?Number(input.value):NaN;
   if(!(n>=1&&n<=TOTAL)){
     showToast("Enter a level from 1 to "+TOTAL+".");
     input.focus();input.select();return;
@@ -220,8 +218,8 @@ document.getElementById("levelsPlayBtn").onclick=()=>{
 document.getElementById("menuBtn").onclick=()=>showLevels(level);
 document.getElementById("homeLevelsBtn").onclick=()=>showLevels();
 document.getElementById("endLevelsBtn").onclick=()=>{
-  if(animating||endActionTaken)return;
-  endActionTaken=true;closeEndOverlay();showLevels();
+  if(animating)return;
+  showLevels(); /* Keep the result below the picker on cancellation. */
 };
 document.getElementById("levelsCloseBtn").onclick=()=>
   document.getElementById("levelsOverlay").classList.remove("show");

@@ -17,5 +17,5 @@ Place the game's MP3 sound files in this folder:
 
 The audio files themselves are not committed to this repository yet
 (licence review pending — see `docs/LICENSES.md`). The game runs
-without them; sound effects and music simply stay silent until the
-files are added.
+without them. Effects use built-in fallback tones. Music controls appear
+when a nonempty music.mp3 is packaged. Rebuild after adding licensed files.

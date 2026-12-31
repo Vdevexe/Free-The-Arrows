@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FAF8F0">
 <script>try{var t=localStorage.getItem("fta_theme");
@@ -38,7 +38,9 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
   </header>
   <div id="progress" role="progressbar" aria-label="Arrows freed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
   <div id="boardWrap">
-    <canvas id="board" role="img" aria-label="Puzzle board. Tap an arrow to free it. Pinch or scroll to zoom; drag to pan when zoomed."></canvas>
+    <canvas id="board" tabindex="0" role="application" aria-describedby="boardHelp" aria-label="Puzzle board. Tap an arrow to free it. Pinch or scroll to zoom; drag to pan when zoomed."></canvas>
+    <span class="sr-only" id="boardHelp">Use arrow keys to cycle through arrows, then Enter or Space to release. Home and End select the first and last arrow.</span>
+    <span class="sr-only" id="boardStatus" role="status"></span>
   </div>
   <div id="controls">
     <button class="ctl" id="hintBtn">
@@ -199,7 +201,7 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
       </div>
     </div>
     <div id="levelsSearchRow">
-      <input id="levelJumpInput" type="number" min="1" max="1000" inputmode="numeric"
+      <input id="levelJumpInput" type="text" inputmode="numeric" pattern="[0-9]+"
         placeholder="Level number" aria-label="Go to level number">
       <button id="levelJumpBtn">Go</button>
     </div>
@@ -263,8 +265,6 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
 </div>
 
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings">
-
-<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="panel">
     <div class="settings-head">
       <h1>Settings<span class="bar"></span></h1>
@@ -293,12 +293,12 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
     </div>
 
     <div class="set-sec">Sound</div>
-    <div class="set-row">
+    <div class="set-row" id="musicRow">
       <div class="txt"><div class="name">Music</div>
       <div class="desc">Background music</div></div>
       <button class="switch" id="musicToggle" role="switch" aria-checked="true" aria-label="Music"><span class="knob"></span></button>
     </div>
-    <div class="vol-row">
+    <div class="vol-row" id="musicSlider">
       <div class="vol-head"><label for="musicVol">Music volume</label><span class="val" id="musicVolVal">60%</span></div>
       <input type="range" id="musicVol" min="0" max="100" step="1" value="60" aria-label="Music volume">
     </div>
@@ -353,7 +353,7 @@ if(rm==="on"||(rm==null&&window.matchMedia&&
           <path d="M18 14 L26 3 L34 14 Z" style="fill:var(--blue)"/>
           <circle cx="26" cy="38" r="4" style="fill:var(--ink)"/>
         </svg>
-        <p><b>Stuck?</b> Tap Hint to highlight an arrow that can escape. Pinch to zoom, drag to pan. Undo and Restart are below the board.</p>
+        <p><b>Stuck?</b> Use up to three hints per attempt. Tap Hint to highlight an arrow that can escape. Pinch to zoom, drag to pan. Undo and Restart are below the board.</p>
       </div>
     </div>
     <button class="set-link" id="resetBtn"><span>Reset progress</span></button>

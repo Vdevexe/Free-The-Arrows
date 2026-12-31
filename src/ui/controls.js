@@ -1,14 +1,14 @@
 /* src/ui/controls.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { blockersWithOcc, occMap } from "../game/solver.js";
-import { animToken, animating, blockerMarkId, board, bufferedTapId, dailyMode, fadeIn, hintIds, hintSignature, hintsUsed, level, removedStack } from "../state/game-state.js";
+import { endMode, animToken, animating, blockerMarkId, board, bufferedTapId, dailyMode, fadeIn, hintIds, hintSignature, hintsUsed, level, removedStack } from "../state/game-state.js";
 import { reducedMotion } from "./themes.js";
-import { loadLevel, updateHud } from "../game/session.js";
+import { saveDailyAttempt, loadLevel, updateHud } from "../game/session.js";
 import { draw } from "../game/renderer.js";
 import { HAPTIC, haptic, hintSound, undoSound } from "../audio/audio.js";
 
 /* ================= controls ================= */
 document.getElementById("hintBtn").onclick=()=>{
-  if(animating||!board.arrows.length)return;
+  if(endMode||animating||hintsUsed>=3||!board.arrows.length)return;
   /* free arrow whose removal unblocks the most others */
   const occ=occMap(board.arrows);
   const blockers=new Map(board.arrows.map(a=>
@@ -28,27 +28,28 @@ document.getElementById("hintBtn").onclick=()=>{
   if(!best)return;
   const signature=board.arrows.map(a=>a.id).sort((x,y)=>x-y).join(",");
   const alreadyShowing=hintSignature===signature&&hintIds.has(best.id);
+  if(alreadyShowing)return;
   hintIds=new Set([best.id]);
   hintSignature=signature;
-  if(!alreadyShowing){hintsUsed++;hintSound();updateHud()}
+  hintsUsed++;saveDailyAttempt();hintSound();updateHud();
   haptic(HAPTIC.button);
   draw();
   if(!reducedMotion){
-    const token=animToken,sig=hintSignature;
+    const token=animToken,mine=hintIds;
     (function pulse(){
-      if(token!==animToken||hintSignature!==sig||animating||!hintIds.size)return;
+      if(reducedMotion||endMode||token!==animToken||hintIds!==mine||animating||!hintIds.size)return;
       draw();requestAnimationFrame(pulse);
     })();
   }
 };
 document.getElementById("undoBtn").onclick=()=>{
-  if(animating||!removedStack.length)return;
+  if(endMode||animating||!removedStack.length)return;
   const removed=removedStack.pop();
   board.arrows.push.apply(board.arrows,removed);
   hintIds=new Set();hintSignature=null;blockerMarkId=null;
   bufferedTapId=null;
   fadeIn={ids:new Set(removed.map(a=>a.id)),start:performance.now()};
-  updateHud();draw();undoSound();haptic(HAPTIC.button);
+  saveDailyAttempt();updateHud();draw();undoSound();haptic(HAPTIC.button);
   if(!reducedMotion){
     const token=animToken,mine=fadeIn;
     (function fade(){
@@ -60,5 +61,5 @@ document.getElementById("undoBtn").onclick=()=>{
   }else fadeIn=null;
 };
 document.getElementById("restartBtn").onclick=()=>{
-  if(!animating){loadLevel(level,{daily:dailyMode});haptic(HAPTIC.button)}
+  if(!endMode&&!animating){loadLevel(level,{daily:dailyMode});haptic(HAPTIC.button)}
 };

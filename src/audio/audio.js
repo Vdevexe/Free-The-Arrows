@@ -10,6 +10,9 @@ import { canvas } from "../game/session.js";
    has no lag and escapes can pitch up slightly per consecutive free.
    If a file ever fails to load/decode, the old procedural tone for that
    event plays instead, so the game is never silently broken. */
+// tools/build.mjs fills this list from the files distributed with this build.
+export const packagedSounds=[];
+export const hasMusic=packagedSounds.includes("music.mp3");
 export const SFX_FILES={tap:"tap",escape:"escape",bump:"bump",
   hint:"hint",undo:"undo","heart-lost":"heart-lost",
   "level-complete":"level-complete",star:"star",
@@ -19,7 +22,7 @@ export let audioCtx=null,sfxGain=null;
 /* music and effects are independent masters, each with its own volume;
    the old single fta_sound mute seeds both on first run */
 export const legacySoundOff=store.get("fta_sound","on")==="off";
-export let musicOn=store.get("fta_music",legacySoundOff?"off":"on")!=="off";
+export let musicOn=hasMusic&&store.get("fta_music",legacySoundOff?"off":"on")!=="off";
 export let sfxOn=store.get("fta_sfx",legacySoundOff?"off":"on")!=="off";
 export let musicVol=clampVol(store.get("fta_music_vol","60"),60);
 export let sfxVol=clampVol(store.get("fta_sfx_vol","70"),70);
@@ -28,7 +31,7 @@ export let sfxVol=clampVol(store.get("fta_sfx_vol","70"),70);
 export function musicVolume(){return musicVol/100*0.42}
 export function sfxVolume(){return sfxVol/100*0.5}
 export let musicStarted=false;
-export const music=new Audio("assets/sounds/music.mp3");
+export const music=hasMusic?new Audio("assets/sounds/music.mp3"):new Audio();
 music.loop=true;music.preload="auto";music.volume=0;
 export function ensureAudio(){
   try{
@@ -53,6 +56,7 @@ export function ensureAudio(){
   catch(e){ctx=null}
   if(!ctx||!window.fetch)return;
   for(const name of Object.keys(SFX_FILES)){
+    if(!packagedSounds.includes(SFX_FILES[name]+".mp3"))continue;
     fetch("assets/sounds/"+SFX_FILES[name]+".mp3")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
       .then(buf=>ctx.decodeAudioData(buf))
@@ -117,7 +121,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest?e.target.closest("button"):null;
   if(!b||b.disabled)return;
   if(b.id==="hintBtn"||b.id==="undoBtn")return;
-  playSfx("button",0.2);
+  if(!playSfx("button",0.2))tone(880,880,0.06,"sine",0.02,0);
   haptic(HAPTIC.button); /* rate limiter drops the duplicate on Restart */
 });
 

@@ -1,13 +1,13 @@
 /* src/ui/settings.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key } from "../game/solver.js";
-import { store } from "../state/persistence.js";
+import { clearProgress, store } from "../state/persistence.js";
 import { clampVol } from "../state/settings-store.js";
 import { animating, board, level, pendingUnlock } from "../state/game-state.js";
 import { COL, applyReducedMotion, applyTheme, reducedMotion, starsByLevel, vibrationOn } from "./themes.js";
-import { canvas } from "../game/session.js";
+import { canvas, loadLevel } from "../game/session.js";
 import { draw } from "../game/renderer.js";
 import { paintDailyBtn, paintSoundToggle } from "./home.js";
-import { haptic, music, musicOn, musicVol, musicVolume, playSfx, sfxGain, sfxOn, sfxVol, sfxVolume, startMusic, stopMusic, tone, unlockAudio } from "../audio/audio.js";
+import { hasMusic, haptic, music, musicOn, musicVol, musicVolume, playSfx, sfxGain, sfxOn, sfxVol, sfxVolume, startMusic, stopMusic, tone, unlockAudio } from "../audio/audio.js";
 
 /* ================= settings screen =================
    Theme swatches apply instantly everywhere (CSS variables for the
@@ -19,6 +19,10 @@ export function paintSwitch(id,on){
   document.getElementById(id).setAttribute("aria-checked",String(on));
 }
 export function paintSettings(){
+  if(!hasMusic){
+    document.getElementById("musicRow").style.display="none";
+    document.getElementById("musicSlider").style.display="none";
+  }
   paintSwitch("musicToggle",musicOn);
   paintSwitch("sfxToggle",sfxOn);
   paintSwitch("vibrationToggle",vibrationOn);
@@ -35,7 +39,11 @@ export function openSettings(){
   settingsOverlay.classList.add("show");
   settingsOverlay.querySelector(".panel").scrollTop=0;
 }
-export function closeSettings(){settingsOverlay.classList.remove("show")}
+export function closeSettings(){
+  disarmReset();
+  document.getElementById("resetNote").textContent="";
+  settingsOverlay.classList.remove("show");
+}
 document.getElementById("settingsBtn").onclick=openSettings;
 document.getElementById("homeSettingsBtn").onclick=openSettings;
 document.getElementById("settingsCloseBtn").onclick=closeSettings;
@@ -129,8 +137,9 @@ resetBtn.onclick=()=>{
     return;
   }
   disarmReset();
-  store.remove("fta_stars");store.remove("fta_unlocked");
-  store.remove("fta_daily");
+  clearProgress();
+  loadLevel(1);
+  document.getElementById("homeOverlay").classList.add("show");
   starsByLevel={};pendingUnlock=null;
   paintDailyBtn();
   note.textContent="Progress reset. Fresh start!";

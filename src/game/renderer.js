@@ -1,4 +1,5 @@
 /* src/game/renderer.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
+import { keyboardArrowId } from "./input.js";
 import { animToken, animating, blockerMarkId, board, bufferedTapId, fadeIn, hintIds, introOrder, introStart, pressedId } from "../state/game-state.js";
 import { COL, reducedMotion } from "../ui/themes.js";
 import { baseOx, baseOy, canvas, cellX, cellY, dpr, view, viewH, viewW } from "./session.js";
@@ -202,6 +203,11 @@ export function draw(anim){
       w=baseW*(reducedMotion?1.3:1.3+0.22*Math.sin(now/170));
       headMult=reducedMotion?1.08:1.08+0.07*Math.sin(now/170)}
     if(bufferedTapId===a.id){color=COL.blue;w=baseW*1.25}
+    if(keyboardArrowId===a.id){
+      const [x,y]=px(a.path.at(-1));
+      ctx.save();ctx.strokeStyle=COL.blue;ctx.lineWidth=2;ctx.beginPath();
+      ctx.arc(x,y,cellX*view.z*0.48,0,2*Math.PI);ctx.stroke();ctx.restore();
+    }
     if(pressedId===a.id){color=COL.blue;w=baseW*1.45;headMult=1.12}
     let alpha=1;
     if(fadeIn&&fadeIn.ids.has(a.id))

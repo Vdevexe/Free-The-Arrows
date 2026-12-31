@@ -1,7 +1,7 @@
 /* ===== levels screen: 4 x 3 reference grid =====
      One page of 12 circles; pagination stays inside each 100-level
      chapter, so the chapter dropdown always matches the page. */
-  #levelsOverlay{align-items:center;padding:12px}
+  #levelsOverlay{z-index:16;align-items:center;padding:12px}
   #levelsOverlay .panel{max-width:460px;max-height:calc(100dvh - 24px);
     overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
     text-align:left;padding:24px 22px
