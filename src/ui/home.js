@@ -291,10 +291,11 @@ document.getElementById("playBtn").onclick=()=>{
 };
 document.getElementById("nextBtn").onclick=()=>{
   if(animating||endActionTaken)return;
-  endActionTaken=true;closeEndOverlay();
   const a=endNextAction;
-  if(a&&a.type==="levels")showLevels();
-  else if(a&&a.type==="level")loadLevel(a.target);
+  // Opening the picker is reversible. Only choosing a level dismisses results.
+  if(a&&a.type==="levels"){showLevels();return}
+  endActionTaken=true;closeEndOverlay();
+  if(a&&a.type==="level")loadLevel(a.target);
   else loadLevel(level,{daily:dailyMode}); /* Try Again */
 };
 document.getElementById("replayBtn").onclick=()=>{

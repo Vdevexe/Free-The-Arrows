@@ -125,4 +125,17 @@ run("loadLevel(1,{daily:true,resume:true})");
 ok("invalid daily history discarded", run("hearts===3 && hintsUsed===0 && !removedStack.length"));
 run("hearts=0;saveDailyAttempt()");
 ok("expired attempt no longer offered", !storage.has("fta_attempt") && api.homeState().daily !== "in-progress");
+// Completing the campaign makes View Levels the primary result action.
+// Canceling the picker must leave that action usable for a second visit.
+run("loadLevel(TOTAL); for(let n=1;n<TOTAL;n++) starsByLevel[n]=3; board.arrows=[]; levelComplete()");
+const shown = id => els.get(id).classList.contains("show");
+els.get("nextBtn").onclick();
+ok("final action opens picker", shown("levelsOverlay"));
+els.get("levelsCloseBtn").onclick();
+ok("cancel returns to campaign results", shown("endOverlay") && !shown("levelsOverlay"));
+els.get("nextBtn").onclick();
+ok("can reopen picker after cancel", shown("levelsOverlay"));
+els.get("levelsPlayBtn").onclick();
+ok("choosing a level leaves results", !shown("endOverlay") && !shown("levelsOverlay") &&
+   run("level===TOTAL && !endMode && board.arrows.length>0"));
 console.log("smoke ok:", checks.map(([n]) => n).join("; "));
