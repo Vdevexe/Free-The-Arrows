@@ -128,3 +128,13 @@
   html.rm #endOverlay.show .end-stars svg,
   html.rm #endOverlay.show .end-stats{animation:none;opacity:1}
   html.rm #endParticles{display:none}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #board:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  #headerBtns{gap:0}
+  #headerBtns .icon-btn{width:48px;height:48px;background:transparent;border:none;box-shadow:none}
+  @media(max-width:380px){
+    header{padding-left:6px;padding-right:6px;gap:2px}
+    #topPill{padding-inline:2px}
+    #levelLabel{font-size:clamp(16px,5.3vw,20px)}
+    #diffLabel{font-size:10px}
+  }

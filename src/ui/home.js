@@ -1,14 +1,14 @@
 /* src/ui/home.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key } from "../game/solver.js";
-import { TOTAL, store } from "../state/persistence.js";
+import { TOTAL, store, mergeRatings, loadStars, progressGeneration } from "../state/persistence.js";
 import { completedCountIn, currentLevelIn } from "../state/progression.js";
 import { dailyLevelForDate, dailyStatus, dateKey, effectiveStreak, recordActivityIn } from "../state/streak.js";
 import { animating, board, dailyKey, dailyMode, endActionTaken, endMode, endNextAction, hearts, level } from "../state/game-state.js";
 import { reducedMotion, starsByLevel } from "./themes.js";
 import { loadLevel } from "../game/session.js";
 import { resize } from "../game/renderer.js";
-import { isLevelUnlocked, lockedMessage, showToast } from "./levels.js";
-import { HAPTIC, escapeSound, haptic, music, musicOn, playSfx, sfxOn, stopMusic, tone, unlockAudio } from "../audio/audio.js";
+import { isLevelUnlocked, lockedMessage, showToast, renderLevelsPage } from "./levels.js";
+import { hasMusic, HAPTIC, escapeSound, haptic, music, musicOn, playSfx, sfxOn, stopMusic, tone, unlockAudio } from "../audio/audio.js";
 import { paintSettings } from "./settings.js";
 import { closeEndOverlay } from "./celebration.js";
 
@@ -28,12 +28,12 @@ export function loadDailyState(){
   const days=Array.isArray(raw.days)
     ?raw.days.filter(k=>typeof k==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(k)):[];
   const legacyLast=typeof raw.last==="string"?raw.last:null;
-  const legacyStreak=Number.isInteger(raw.streak)?raw.streak:0;
+  const legacyStreak=Number.isInteger(raw.streak)&&raw.streak>=0?raw.streak:0;
   const st={
     last:legacyLast,
-    total:Number.isInteger(raw.total)?raw.total:0,
+    total:Number.isInteger(raw.total)&&raw.total>=0?raw.total:0,
     actLast:typeof raw.actLast==="string"?raw.actLast:legacyLast,
-    actStreak:Number.isInteger(raw.actStreak)?raw.actStreak:legacyStreak,
+    actStreak:Number.isInteger(raw.actStreak)&&raw.actStreak>=0?raw.actStreak:legacyStreak,
     longest:Number.isInteger(raw.longest)?raw.longest:legacyStreak,
     days:days.length?days:(legacyLast?[legacyLast]:[]),
     dailyStarted:typeof raw.dailyStarted==="string"?raw.dailyStarted:null
@@ -57,8 +57,9 @@ export function recordActivity(){
 }
 export function recordDailyComplete(){
   const st=loadDailyState();
-  if(st.last!==dailyKey){st.total+=1;st.last=dailyKey}
-  st.dailyStarted=null;
+  if(!st.last||st.last<dailyKey){st.total+=1;st.last=dailyKey}
+  if(st.dailyStarted===dailyKey)st.dailyStarted=null;
+  if(dailyKey===dateKey(new Date()))store.remove("fta_attempt");
   const streak=recordActivityIn(st);
   saveDailyState(st);
   return streak;
@@ -173,17 +174,32 @@ export function renderHome(){
 }
 export function paintDailyBtn(){renderHome()}
 document.getElementById("dailyBtn").onclick=()=>{
-  const st=loadDailyState();
-  const today=dateKey(new Date());
-  if(st.last!==today){st.dailyStarted=today;saveDailyState(st)}
-  startFromHome(dailyLevelForDate(new Date()),{daily:true});
+  startFromHome(dailyLevelForDate(new Date()),{daily:true,resume:true});
 };
 renderHome();
-/* date may roll over while the home screen sits open */
+
+function syncProfile(){
+  if(store.get("fta_generation",progressGeneration)!==progressGeneration){
+    // Drop the stale in-memory profile after another tab resets.
+    location.reload();
+    return;
+  }
+  starsByLevel=mergeRatings(starsByLevel,loadStars());
+  if(document.getElementById("homeOverlay").classList.contains("show"))renderHome();
+  if(document.getElementById("levelsOverlay").classList.contains("show"))renderLevelsPage(null);
+}
+window.addEventListener("storage",e=>{
+  if(["fta_stars","fta_generation","fta_daily"].includes(e.key))syncProfile();
+});
+let dayTimer;
+function scheduleMidnight(){
+  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  clearTimeout(dayTimer);
+  dayTimer=setTimeout(()=>{syncProfile();scheduleMidnight()},next-now+50);
+}
+if(typeof document.hidden==="boolean")scheduleMidnight();
 document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&
-     document.getElementById("homeOverlay").classList.contains("show"))
-    renderHome();
+  if(!document.hidden){syncProfile();scheduleMidnight()}
 });
 
 /* ---- interactive preview: tap the blue arrow, it escapes, the
@@ -263,8 +279,8 @@ export function paintSoundToggle(){
 }
 document.getElementById("homeSoundBtn").onclick=()=>{
   const on=!(musicOn||sfxOn);
-  musicOn=on;sfxOn=on;
-  store.set("fta_music",on?"on":"off");
+  musicOn=hasMusic&&on;sfxOn=on;
+  if(hasMusic)store.set("fta_music",on?"on":"off");
   store.set("fta_sfx",on?"on":"off");
   if(on)unlockAudio();else stopMusic();
   paintSettings();paintSoundToggle();

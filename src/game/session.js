@@ -1,6 +1,10 @@
+import { keyboardArrowId } from "./input.js";
+import { blockersOf } from "./solver.js";
+import { loadDailyState, saveDailyState } from "../ui/home.js";
 /* src/game/session.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { difficultyForLevel, generateLevel } from "./level-data.js";
-import { dateKey } from "../state/streak.js";
+import { store } from "../state/persistence.js";
+import { dateKey, dailyLevelForDate } from "../state/streak.js";
 import { animKind, animToken, animating, blockerMarkId, board, bufferedTapId, dailyKey, dailyMode, endMode, escapeLadder, fadeIn, hearts, hintIds, hintSignature, hintsUsed, introOrder, introStart, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
 import { COL, reducedMotion } from "../ui/themes.js";
 import { resetView, resize, runIntroLoop } from "./renderer.js";
@@ -17,12 +21,45 @@ export function heartSvg(full){
     :'<svg viewBox="0 0 24 24" fill="none" stroke="'+COL.emptyHeart+'" stroke-width="1.8" aria-hidden="true"><path d="'+HEART_PATH+'" transform="scale(.92) translate(1,0)"/></svg>';
 }
 
+// Persist compact arrow IDs, not generated geometry. Restore only a legal
+// sequence for this date's frozen level, with a nonempty board left.
+export function saveDailyAttempt(){
+  if(!dailyMode||dateKey(new Date())!==dailyKey)return;
+  if(hearts<=0||!board.arrows.length){
+    store.remove("fta_attempt");
+    const st=loadDailyState();
+    if(st.dailyStarted===dailyKey){st.dailyStarted=null;saveDailyState(st)}
+    return;
+  }
+  store.set("fta_attempt",JSON.stringify({
+    date:dailyKey,level,mistakes,hintsUsed,removed:removedStack.map(group=>group[0].id)
+  }));
+}
+function resumeDaily(){
+  let a;
+  try{a=JSON.parse(store.get("fta_attempt","null"))}catch{return}
+  if(!a||a.level!==level||a.date!==dailyKey||!Array.isArray(a.removed)||
+    a.removed.length>=board.arrows.length||!Number.isInteger(a.mistakes)||
+    a.mistakes<0||a.mistakes>2||!Number.isInteger(a.hintsUsed)||
+    a.hintsUsed<0||a.hintsUsed>3)return;
+  const rem=board.arrows.slice(),stack=[];
+  for(const id of a.removed){
+    const i=rem.findIndex(arrow=>arrow.id===id);
+    if(i<0||blockersOf(rem[i],rem,board.cols,board.rows).length)return;
+    stack.push(rem.splice(i,1));
+  }
+  board.arrows=rem;removedStack=stack;
+  mistakes=a.mistakes;hearts=3-mistakes;hintsUsed=a.hintsUsed;
+}
 export function loadLevel(n,opts){
+  keyboardArrowId=null;
   animToken++; /* invalidate any in-flight animation callbacks */
   cancelEndEffects();
   document.getElementById("endOverlay").classList.remove("show");
   dailyMode=!!(opts&&opts.daily);
-  dailyKey=dailyMode?dateKey(new Date()):null;
+  const today=new Date();
+  dailyKey=dailyMode?dateKey(today):null;
+  if(dailyMode)n=dailyLevelForDate(today);
   level=n;board=generateLevel(n);hearts=3;mistakes=0;hintsUsed=0;endMode=null;
   removedStack=[];hintIds=new Set();hintSignature=null;
   blockerMarkId=null;pressedId=null;bufferedTapId=null;
@@ -36,6 +73,12 @@ export function loadLevel(n,opts){
     const db=Math.hypot(cb[0]-board.cols/2,cb[1]-board.rows/2);
     return da-db;
   }).map((a,i)=>[a.id,i]));
+  if(dailyMode){
+    if(opts.resume)resumeDaily();
+    const st=loadDailyState();
+    if(st.last!==dailyKey){st.dailyStarted=dailyKey;saveDailyState(st)}
+    saveDailyAttempt();
+  }
   fadeIn=null;
   document.getElementById("levelLabel").textContent=
     dailyMode?"Daily":"Level "+n;
@@ -78,9 +121,10 @@ export function updateHud(){
   leftEl.classList.toggle("few",left>0&&left<=3);
   const badge=document.getElementById("hintBadge");
   const hintsLeft=Math.max(0,3-hintsUsed);
+  document.getElementById("hintBtn").disabled=!!endMode||!hintsLeft;
   badge.textContent=String(hintsLeft);
   badge.style.display=hintsLeft>0?"flex":"none";
-  document.getElementById("undoBtn").disabled=!removedStack.length||animating;
+  document.getElementById("undoBtn").disabled=!!endMode||!removedStack.length||animating;
   document.getElementById("menuBtn").disabled=animating;
   if(board)canvas.setAttribute("aria-label",
     "Puzzle board, "+(dailyMode?"daily puzzle":"level "+level)+", "+

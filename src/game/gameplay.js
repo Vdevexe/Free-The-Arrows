@@ -1,7 +1,8 @@
 /* src/game/gameplay.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
+import { keyboardArrowId, keyboardSelection } from "./input.js";
 import { key, laneCells, occMap } from "./solver.js";
-import { animating, blockerMarkId, board, bufferedTapId, escapeLadder, hearts, hintIds, hintSignature, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
-import { damageFeedback, updateHud } from "./session.js";
+import { endMode, animating, blockerMarkId, board, bufferedTapId, escapeLadder, hearts, hintIds, hintSignature, level, mistakes, pressedId, removedStack } from "../state/game-state.js";
+import { saveDailyAttempt, damageFeedback, updateHud } from "./session.js";
 import { draw } from "./renderer.js";
 import { animateBump, animateEscape } from "./animation.js";
 import { levelComplete, levelFailed } from "../ui/celebration.js";
@@ -21,7 +22,7 @@ export function blockerInfo(arrow){
   return null;
 }
 export function tryEscape(arrow){
-  if(animating||!arrow)return;
+  if(endMode||hearts<=0||animating||!arrow)return;
   if(!board.arrows.some(a=>a.id===arrow.id))return;
   pressedId=null;
   const info=blockerInfo(arrow);
@@ -32,8 +33,10 @@ export function tryEscape(arrow){
     animateEscape([arrow],()=>{
       board.arrows=board.arrows.filter(a=>a.id!==arrow.id);
       removedStack.push([arrow]);
+      if(board.arrows.length)saveDailyAttempt();
       updateHud();draw();
       if(!board.arrows.length){bufferedTapId=null;levelComplete();return}
+      if(keyboardArrowId===arrow.id)keyboardSelection("Home");
       if(bufferedTapId!=null){
         const next=board.arrows.find(a=>a.id===bufferedTapId);
         bufferedTapId=null;
@@ -44,7 +47,7 @@ export function tryEscape(arrow){
     const blocker=board.arrows.find(a=>a.id===info.blockerId);
     /* every blocked collision costs exactly 1 heart, every time,
        on every level — no free first bump */
-    hearts--;mistakes++;
+    hearts--;mistakes++;saveDailyAttempt();
     escapeLadder=0;
     updateHud(); /* heart loss shows immediately, not after the collide */
     const heartsEl=document.getElementById("hearts");
@@ -55,6 +58,7 @@ export function tryEscape(arrow){
     animateBump(arrow,blocker,info.gap,()=>{
       updateHud();
       if(hearts<=0)levelFailed();
+      else if(keyboardArrowId===arrow.id)keyboardSelection(0);
     },info.cell);
   }
 }

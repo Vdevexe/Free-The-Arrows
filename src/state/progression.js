@@ -15,5 +15,6 @@ export function currentLevelIn(stars,total){
   return n;
 }
 export function isUnlockedIn(stars,n,total){
+  if(!Number.isInteger(n)||n<1||n>total)return false;
   return isCompletedIn(stars,n)||n===currentLevelIn(stars,total);
 }

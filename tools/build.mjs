@@ -8,7 +8,7 @@
    The bundler is intentionally tiny: it strips import/export syntax
    (all cross-module names are unique top-level declarations) and
    inlines data/levels.json where level-data.js imports it. */
-import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, cpSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,10 +21,14 @@ const order = [...read("src/main.js").matchAll(/import "\.\/(.+?)";/g)]
 if (!order.length) throw new Error("no modules found in src/main.js");
 
 const levelsJson = read("data/levels.json").trim();
+const sounds = join(root, "public/assets/sounds");
+const packagedSounds = readdirSync(sounds)
+  .filter(name => /^[a-z-]+[.]mp3$/.test(name) && statSync(join(sounds, name)).size > 0);
 let js = '"use strict";\n';
 for (const file of order) {
   let code = read(file);
   code = code
+    .replace("const packagedSounds=[]", () => "const packagedSounds="+JSON.stringify(packagedSounds))
     .replace(/^import LEVEL_DATA from .*$/m, `const LEVEL_DATA = ${levelsJson};`)
     .replace(/^import .*$/gm, "")
     .replace(/^export \{[^}]*\};?$/gm, "")

@@ -8,8 +8,8 @@ settled design the code implements — do not re-litigate without the owner.
 - Each arrow is a bent polyline with a head. Tap it: the head travels
   straight, the body follows its own path. Only the lane ahead of the
   head matters. Clear lane = escapes; blocked = collision + lose a heart.
-- 3 hearts, no timer, Hint / Undo / Restart. First bump forgiven on
-  opening levels and dense boards (level 31+).
+- 3 hearts, no timer, Hint / Undo / Restart. Each blocked move costs one heart.
+  Three hints per attempt. A Daily win counts toward the streak only.
 - Removing arrows opens lanes — dependency chains are the puzzle.
 
 ## Levels

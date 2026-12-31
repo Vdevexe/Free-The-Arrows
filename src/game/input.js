@@ -1,6 +1,6 @@
 /* src/game/input.js — split verbatim from the single-file build; see docs/ARCHITECTURE.md */
 import { key } from "./solver.js";
-import { animKind, animating, board, bufferedTapId, pressedId } from "../state/game-state.js";
+import { endMode, animKind, animating, board, bufferedTapId, pressedId } from "../state/game-state.js";
 import { baseOx, baseOy, canvas, cellX, cellY, view, viewH, viewW } from "./session.js";
 import { clampPan, draw, inverseScreen, resetView, setZoomAt, updateZoomState } from "./renderer.js";
 import { blockerInfo, tryEscape } from "./gameplay.js";
@@ -62,6 +62,8 @@ function movePan(x,y){
   if(!animating)draw();
 }
 canvas.addEventListener("pointerdown",e=>{
+  if(endMode||(e.pointerType==="mouse"&&e.button!==0))return;
+  keyboardArrowId=null;
   const pt=canvasPoint(e);
   pointers.set(e.pointerId,pt);
   try{canvas.setPointerCapture(e.pointerId)}catch(err){}
@@ -174,3 +176,34 @@ canvas.addEventListener("wheel",e=>{
   setZoomAt(pt[0],pt[1],view.z*Math.exp(-delta*0.0016));
 },{passive:false});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
+
+// Cycle in a stable reading order, including on dense boards and after Undo.
+export let keyboardArrowId=null;
+export function keyboardSelection(step){
+  if(animating||endMode||!board?.arrows.length)return;
+  const head=a=>a.path.at(-1);
+  const list=board.arrows.slice().sort((a,b)=>head(a)[1]-head(b)[1]||head(a)[0]-head(b)[0]);
+  const index=list.findIndex(a=>a.id===keyboardArrowId);
+  const i=step==="Home"?0:step==="End"?list.length-1:
+    index<0?0:(index+step+list.length)%list.length;
+  const a=list[i],[x,y]=head(a);
+  keyboardArrowId=a.id;
+  const direction=a.dir[0]===1?"right":a.dir[0]===-1?"left":a.dir[1]===1?"down":"up";
+  const [cx,cy]=px(head(a));
+  if(cx<0||cy<0||cx>viewW||cy>viewH)resetView();
+  document.getElementById("boardStatus").textContent=
+    "Arrow "+(i+1)+" of "+list.length+", row "+(y+1)+", column "+(x+1)+
+    ", pointing "+direction+". "+hearts+" hearts left.";
+  draw();
+}
+canvas.addEventListener("focus",()=>{if(canvas.matches(":focus-visible"))keyboardSelection("Home")});
+canvas.addEventListener("blur",()=>{keyboardArrowId=null;if(!animating)draw()});
+canvas.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||endMode||animating)return;
+  const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1,Home:"Home",End:"End"}[e.key];
+  if(step){e.preventDefault();keyboardSelection(step)}
+  else if(e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    if(!e.repeat)tryEscape(board.arrows.find(a=>a.id===keyboardArrowId));
+  }
+});
